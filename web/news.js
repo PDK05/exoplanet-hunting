@@ -34,12 +34,34 @@ function paperFor(key) {
 }
 const sumBtn = (key) => (paperFor(key) ? ` <button type="button" class="sum-btn" data-paper="${esc(key)}">Tóm tắt</button><div class="sum-box" hidden></div>` : "");
 
+// Tóm tắt tiếng Việt bằng AI trong trình duyệt cho bài chưa có tóm tắt viết sẵn (lưu tạm trong phiên)
+const localSummaries = new Map();
+async function aiSummary(p, onText) {
+  if (localSummaries.has(p.id)) { onText(localSummaries.get(p.id)); return localSummaries.get(p.id); }
+  const txt = await window.AI.ask("Tóm tắt bài báo này bằng tiếng Việt, 2–4 câu cho người không chuyên: bài làm gì, dùng dữ liệu hay kính nào, kết quả chính, mức độ chắc chắn.",
+    `Tiêu đề: ${p.title}\nTóm tắt gốc (tiếng Anh): ${p.abstract_en || p.abstract || "không có"}`, onText);
+  localSummaries.set(p.id, txt);
+  return txt;
+}
+const canAI = () => window.AI && window.AI.ready;
+
+/** Điền tóm tắt AI vào các chỗ chờ <span class="ai-fill" data-paper="…"> (lần lượt từng bài). */
+async function fillAISummaries(root) {
+  for (const el of root.querySelectorAll(".ai-fill")) {
+    const p = paperFor(el.dataset.paper);
+    el.innerHTML = '<span class="muted">AI đang tóm tắt…</span>';
+    try { await aiSummary(p, (t) => { el.textContent = t; }); el.insertAdjacentHTML("beforeend", ' <span class="muted small">(AI trên máy bạn)</span>'); }
+    catch (e) { el.textContent = "Lỗi AI: " + e.message; }
+  }
+}
+
 function bindSumButtons(root) {
   root.querySelectorAll(".sum-btn").forEach((b) => b.addEventListener("click", () => {
     const box = b.nextElementSibling, p = paperFor(b.dataset.paper), s = data.paper_summaries && data.paper_summaries[p.id];
     if (!box.hidden) { box.hidden = true; b.textContent = "Tóm tắt"; return; }
-    box.innerHTML = s ? `<b>Tóm tắt (AI, ${esc(s.model)}):</b> ${esc(s.vi)}`
-      : `<span class="muted">Chưa có tóm tắt AI cho bài này (sẽ có sau lần quét kế tiếp). Tóm tắt gốc:</span> ${esc(p.abstract || "không có")}`;
+    if (s) box.innerHTML = `<b>Tóm tắt (AI, ${esc(s.model)}):</b> ${esc(s.vi)}`;
+    else if (canAI()) { box.innerHTML = `<b>Tóm tắt:</b> <span class="ai-fill" data-paper="${esc(p.id)}"></span>`; fillAISummaries(box); }
+    else box.innerHTML = `<span class="muted">Chưa có tóm tắt tiếng Việt. Bật AI ở tab Tin tức để AI trên máy bạn tóm tắt ngay. Tóm tắt gốc:</span> ${esc(p.abstract || "không có")}`;
     if (p.venue || p.cited_by != null) box.innerHTML += `<div class="muted small">${esc(p.venue || "")}${p.cited_by != null ? ` · ${p.cited_by} trích dẫn` : ""}</div>`;
     box.hidden = false; b.textContent = "Ẩn tóm tắt";
   }));
@@ -129,22 +151,26 @@ const chatContext = { papers: [] };  // bài báo vừa liệt kê ở câu tr�
 function summarizePapers(keys, label) {
   const papers = [...new Set(keys)].map(paperFor).filter(Boolean);
   if (!papers.length) return "Chưa có bài báo nào để tóm tắt. Thử hỏi \"hôm nay có gì mới?\" hoặc \"tóm tắt TRAPPIST-1\".";
+  chatContext.papers = papers.map((p) => p.url);
   const firstSentences = (s, n = 2) => (String(s || "").match(/[^.!?]+[.!?]+/g) || [String(s || "")]).slice(0, n).join(" ");
-  let ai = 0;
-  const items = papers.slice(0, 8).map((p) => {
+  let missing = 0;
+  const limit = canAI() ? 5 : 8;  // AI tóm tắt từng bài trên máy, nên giới hạn ít hơn cho nhanh
+  const items = papers.slice(0, limit).map((p) => {
     const s = data.paper_summaries && data.paper_summaries[p.id];
-    if (s) ai++;
-    return `<li><b>${esc(p.title)}</b> <span class="muted">(${esc(p.date || "")})</span><br>` +
-      (s ? esc(s.vi) : `<span class="muted">[chưa có tóm tắt AI, trích tóm tắt gốc]</span> ${esc(firstSentences(p.abstract_en || p.abstract))}`) +
-      ` ${link(p.url, "nguồn")}</li>`;
+    let body;
+    if (s) body = esc(s.vi);
+    else if (canAI()) body = `<span class="ai-fill" data-paper="${esc(p.id)}"></span>`;
+    else { missing++; body = `<span class="muted">[chưa có tóm tắt tiếng Việt, trích tóm tắt gốc]</span> ${esc(firstSentences(p.abstract_en || p.abstract))}`; }
+    return `<li><b>${esc(p.title)}</b> <span class="muted">(${esc(p.date || "")})</span><br>${body} ${link(p.url, "nguồn")}</li>`;
   });
-  return `Tóm tắt ${papers.length > 8 ? "8/" + papers.length : papers.length} bài ${label}:<ul>${items.join("")}</ul>` +
-    (ai < Math.min(8, papers.length) ? `<span class="muted small">Tóm tắt tiếng Việt do AI viết sẵn trong lần quét hằng ngày; bài chưa có sẽ được bổ sung ở lần quét kế tiếp.</span>` : "");
+  return `Tóm tắt ${papers.length > limit ? limit + "/" + papers.length : papers.length} bài ${label}:<ul>${items.join("")}</ul>` +
+    (missing ? `<span class="muted small">Muốn tóm tắt tiếng Việt ngay: bấm "Bật AI" bên dưới (AI chạy trên máy bạn), rồi gõ "tóm tắt" lại.</span>` : "");
 }
 
 function say(html, who = "bot") {
   const d = document.createElement("div"); d.className = `msg ${who}`; d.innerHTML = html;
   $("chat-log").appendChild(d); bindObjLinks(d); $("chat-log").scrollTop = 1e9;
+  if (d.querySelector(".ai-fill") && canAI()) fillAISummaries(d).then(() => { $("chat-log").scrollTop = 1e9; });
 }
 
 function findObjectsIn(text) {
@@ -240,6 +266,11 @@ function answerRequest(objsFound) {
 function reply(q) {
   const f = fold(q), objsFound = findObjectsIn(q);
   if (/(tim them|bo sung|yeu cau quet|quet them|quet vung|quet giup|dieu tra|tim tin)/.test(f)) return answerRequest(objsFound);
+  if (/(tieng viet|dich|viet hoa|tieng anh)/.test(f) && !objsFound.length) {
+    if (!canAI()) return `Tóm tắt tiếng Việt cần AI. Có 2 cách:<ul><li><b>Ngay bây giờ:</b> bấm "Bật AI" bên dưới (AI chạy trên máy bạn, miễn phí), rồi gõ "tóm tắt" hoặc "dùng tiếng Việt" lại.</li>` +
+      `<li><b>Tự động:</b> lần quét hằng ngày trên GitHub viết sẵn tóm tắt tiếng Việt cho mọi bài (hiện tạm dừng vì tài khoản GitHub bị khóa Actions).</li></ul>`;
+    if (chatContext.papers.length) return summarizePapers(chatContext.papers, "vừa liệt kê, bằng tiếng Việt");
+  }
   if (/(tom tat|tom luoc|tong ket|noi gon|summar)/.test(f)) {
     if (objsFound.length) {
       const keys = objsFound.flatMap((e) => newsFor(namesForRef(e[2])).map((n) => n.url));
@@ -404,8 +435,9 @@ function initNews() {
   $("chat-form").addEventListener("submit", (ev) => {
     ev.preventDefault(); const q = $("chat-input").value.trim(); if (!q) return;
     $("chat-input").value = ""; say(esc(q), "user");
-    const isRequest = /(tim them|bo sung|yeu cau quet|quet them|quet vung|quet giup|dieu tra|tim tin)/.test(fold(q));
-    if (window.AI && window.AI.ready && !isRequest) askAI(q); else say(reply(q));
+    // yêu cầu quét (cần liên kết issue) và tóm tắt / dịch (cần biết các bài vừa liệt kê) đi đường riêng, kể cả khi AI bật
+    const special = /(tim them|bo sung|yeu cau quet|quet them|quet vung|quet giup|dieu tra|tim tin|tom tat|tom luoc|tong ket|tieng viet|dich)/.test(fold(q));
+    if (canAI() && !special) askAI(q); else say(reply(q));
   });
   setupAIControls();
   say("Chào bạn! Mình là trợ lý của Bản đồ loại trừ. Hỏi mình về tình hình một thiên thể, vùng trời đang xem, hoặc tin mới hôm nay.");
