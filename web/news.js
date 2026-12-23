@@ -264,6 +264,137 @@ function reply(q) {
   return `Mình chưa hiểu câu này. Thử hỏi tên một thiên thể (vd. "TOI-700", "Kepler-186"), "hôm nay có gì mới?" hoặc "vùng đang xem có gì?".`;
 }
 
+// ------------------------------------------------------------------ AI trong trình duyệt: tra dữ liệu trước, AI chỉ diễn đạt
+const strip = (html) => { const d = document.createElement("div"); d.innerHTML = String(html).replace(/<(br|li|hr|div|ul)[^>]*>/g, "\n$&"); return d.textContent.replace(/\n\s*\n+/g, "\n").trim(); };
+
+function rowText(src, i) {
+  const t = data[src], row = t.rows[i];
+  if (src === "nasa") {
+    const pc = t.planet_cols, host = t.cols.map((c, k) => (c === "planets" || row[k] == null ? null : `${c}=${row[k]}`)).filter(Boolean).join(", ");
+    return host + "\n" + row[row.length - 1].map((p) => "  hành tinh " + pc.map((c, k) => (p[k] == null ? null : `${c}=${p[k]}`)).filter(Boolean).join(", ")).join("\n");
+  }
+  return t.cols.map((c, k) => (row[k] == null || c === "ra" || c === "dec" ? null : `${c}=${Array.isArray(row[k]) ? row[k].join("; ") : row[k]}`)).filter(Boolean).join(", ");
+}
+
+function overviewText() {
+  const m = data.meta || {};
+  return `TỔNG QUAN WEB: dữ liệu dựng ${m.built}; số thiên thể đạt tiêu chí "hành tinh đá trong vùng có thể sống quanh sao song sinh Mặt Trời": ${m.passed}. ` +
+    `Các lớp: ` + LAYERS.map((l) => `${l.label} (${(l.count || 0).toLocaleString("vi-VN")})`).join("; ") + ".";
+}
+
+function refutedText() {
+  const t = data.refuted, c = t.cols, seti = data.seti;
+  return "HÀNH TINH BỊ BÁC / ỨNG VIÊN CÒN TREO:\n" + t.rows.map((r) => {
+    const hip = seti.rows.find((s) => Math.abs(s[2] - r[2]) < 0.05 && sep(r[1], r[2], s[1], s[2]) < 2 / 60);
+    return `- ${r[0]} (${r[c.indexOf("status")] === "refuted" ? "BỊ BÁC" : "ứng viên còn treo"}), hệ ${r[c.indexOf("system")]}` +
+      (hip ? `, sao này có trong danh sách SETI Breakthrough Listen là ${hip[0].replace("HIP", "HIP ")}` : "") +
+      `. Ghi chú: ${(r[c.indexOf("notes")] || [])[0] || ""}`;
+  }).join("\n");
+}
+
+function setiText() {
+  const s = data.seti, hosts = s.rows.filter((r) => crossRefsList(r[1], r[2]).some((x) => x.src === "nasa"));
+  return `SETI (Breakthrough Listen, Price et al. 2020): ${s.rows.length} sao (mã HIP) đã được nghe vô tuyến 1,1–3,45 GHz, không thấy máy phát băng hẹp mạnh hơn ~2×10¹²–10¹³ W. ` +
+    `${hosts.length} sao trong số đó có hành tinh đã biết (vd. ${hosts.slice(0, 12).map((r) => r[0].replace("HIP", "HIP ")).join(", ")}).`;
+}
+
+function crossRefsList(ra, dec) {
+  const out = [];
+  for (const src of ["nasa", "koi", "toi"]) data[src].rows.forEach((r, i) => {
+    const a = r[col(src, "ra")], d = r[col(src, "dec")];
+    if (a != null && Math.abs(d - dec) < 0.01 && sep(ra, dec, a, d) < 5 / 3600) out.push({ src, i });
+  });
+  return out;
+}
+
+function variText() {
+  const v = TILESETS.vari.meta, x = TILESETS.vsx.meta;
+  return `SAO BIẾN QUANG: ` + (x ? `${x.count.toLocaleString("vi-VN")} sao biến quang đã ghi nhận trong AAVSO VSX (cờ V=0), theo nhóm: ${Object.entries(x.by_class).map(([k, n]) => `${k} ${n}`).join(", ")}. ` : "") +
+    (data.gcvs ? `${data.gcvs.rows.length.toLocaleString("vi-VN")} sao biến quang có tên trong GCVS. ` : "") +
+    (v ? `Gaia DR3 có ${v.count_dr3.toLocaleString("vi-VN")} sao có thể biến quang; DR4 gắn cờ ${v.count_dr4.toLocaleString("vi-VN")} sao (VARIABLE/POSSIBLE). ` : "") +
+    `Quy tắc: sao biến quang (DR3, hoặc DR4 VARIABLE biên độ ≥ 1%) bị loại khỏi danh sách "giống Mặt Trời".`;
+}
+
+function criteriaText() {
+  const c = data.meta.criteria;
+  return `TIÊU CHÍ: sao song sinh Mặt Trời Teff ${c.teff.join("–")} K, M ${c.mass.join("–")} M☉, R ${c.rad.join("–")} R☉, [Fe/H] ${c.met.join("…")}, logg ${c.logg.join("–")}, tuổi ${c.age.join("–")} tỷ năm; ` +
+    `hành tinh đá R ≤ 1,5 R⊕ hoặc M ≤ 5 M⊕; trong vùng có thể sống bảo thủ (Kopparapu 2013); sao đơn. Kết quả: ${data.meta.passed} đạt. ` +
+    `Gần nhất: Kepler-452 b (R 1,63 R⊕, sát mép trong vùng sống, sao hơi khác Mặt Trời), KOI-7711.01 (ứng viên, sao nhỏ và nghèo kim loại theo DR25). ` +
+    `"Không đạt" chủ yếu vì chưa đo được: transit Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm.`;
+}
+
+function papersText() {
+  const seen = new Set(), out = [];
+  for (const s of ((data.updates && data.updates.history) || []).slice().reverse())
+    for (const p of [...s.papers, ...(s.requests || []).flatMap((q) => q.papers || [])]) {
+      if (seen.has(p.id) || out.length >= 12) continue;
+      seen.add(p.id);
+      const sm = data.paper_summaries && data.paper_summaries[p.id];
+      out.push(`- ${p.title} (${p.date}; ${p.objects.join(", ")}): ${sm ? sm.vi : String(p.abstract_en || p.abstract || "").slice(0, 260)}`);
+    }
+  return out.length ? "\nBÀI BÁO GẦN ĐÂY:\n" + out.join("\n") : "";
+}
+
+function retrieveContext(q) {
+  const f = fold(q), parts = [overviewText()], found = findObjectsIn(q);
+  for (const e of found) parts.push(`THIÊN THỂ ${e[1]}:\n${strip(answerObject(e))}\nTHÔNG SỐ: ${e[2].src === "star" ? "sao sáng nền" : rowText(e[2].src, e[2].i)}`);
+  if (/(bac|sai|tranh cai|khong ton tai|ung vien|treo|gia)/.test(f)) parts.push(refutedText());
+  if (/(bien quang|bien sang|vsx|gcvs|on dinh|nhap nhay)/.test(f)) parts.push(variText());
+  if (/(chua (duoc )?theo doi|chua ai|giong mat troi|song sinh)/.test(f)) parts.push(strip(answerUntracked()));
+  if (/(dat|tieu chi|trai dat thu hai|vung (co the )?song|giong trai dat)/.test(f)) parts.push(criteriaText());
+  if (/(moi|tin|bai bao|hom nay|cap nhat|nghien cuu|tom tat)/.test(f)) parts.push(strip(answerToday()) + papersText());
+  if (/(vung|dang xem|o day|quanh day|bau troi|huong)/.test(f)) parts.push(strip(answerRegion()));
+  if (/(seti|tin hieu|van minh|nguoi ngoai|breakthrough|hip|lien lac)/.test(f)) parts.push(setiText(), refutedText());
+  return [...new Set(parts)].join("\n\n").slice(0, 9000);
+}
+
+function renderMd(text) {
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n");
+  let html = "", inList = false;
+  for (const ln of lines) {
+    const m = ln.match(/^\s*[-*•]\s+(.*)/);
+    if (m) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${m[1]}</li>`; continue; }
+    if (inList) { html += "</ul>"; inList = false; }
+    if (ln.trim()) html += `<p>${ln}</p>`;
+  }
+  return html + (inList ? "</ul>" : "");
+}
+
+async function askAI(q) {
+  const d = document.createElement("div"); d.className = "msg bot ai"; d.innerHTML = '<span class="muted">AI đang tra dữ liệu và soạn câu trả lời…</span>';
+  $("chat-log").appendChild(d); $("chat-log").scrollTop = 1e9;
+  try {
+    const found = findObjectsIn(q);
+    await window.AI.ask(q, retrieveContext(q), (txt) => { d.innerHTML = renderMd(txt); $("chat-log").scrollTop = 1e9; });
+    d.innerHTML += (found.length ? `<div>${objLinks(found.map((e) => e[1]))}</div>` : "") +
+      `<div class="muted small">AI trong trình duyệt (${esc(window.AI.model)}), chỉ dựa trên dữ liệu của web; có thể sai, hãy kiểm tra bằng liên kết.</div>`;
+    bindObjLinks(d);
+  } catch (e) { d.innerHTML = `Lỗi AI: ${esc(e.message)}. Trả lời theo mẫu câu:<br>${reply(q)}`; bindObjLinks(d); }
+}
+
+function setupAIControls() {
+  const status = $("ai-status"), btn = $("ai-load"), sel = $("ai-model");
+  const ready = () => {
+    if (!window.AI) return;
+    if (!window.AI.supported) { status.textContent = "Trình duyệt này không có WebGPU nên không chạy được AI (dùng Chrome/Edge bản mới)."; btn.disabled = true; return; }
+    sel.innerHTML = Object.entries(window.AI.MODELS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join("");
+    btn.disabled = false;
+    let auto = null; try { auto = localStorage.getItem("ai-auto"); } catch (e) { /* trình duyệt chặn lưu trữ */ }
+    if (auto) { sel.value = auto; btn.click(); }
+  };
+  btn.addEventListener("click", async () => {
+    btn.disabled = true; sel.disabled = true;
+    try {
+      await window.AI.load(sel.value, (p, txt) => { status.textContent = `Đang tải mô hình: ${Math.round(p * 100)}%. ${txt.slice(0, 80)}`; });
+      status.innerHTML = `<b>AI đã bật</b> (${esc(window.AI.model)}). Hỏi tự do bằng tiếng Việt; lần sau mở web sẽ tự bật lại (mô hình đã lưu trong trình duyệt).`;
+      btn.textContent = "AI đang bật";
+      try { localStorage.setItem("ai-auto", sel.value); } catch (e) { /* bỏ qua */ }
+      $("chat-input").placeholder = "Hỏi tự do: trong các HIP có sao nào có tín hiệu bị bác?";
+    } catch (e) { status.textContent = "Không bật được AI: " + e.message; btn.disabled = false; sel.disabled = false; }
+  });
+  if (window.AI) ready(); else window.addEventListener("ai-module-ready", ready, { once: true });
+}
+
 function initNews() {
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   renderNews();
@@ -272,8 +403,11 @@ function initNews() {
   $("chat-chips").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { say(esc(b.textContent), "user"); say(reply(b.textContent)); }));
   $("chat-form").addEventListener("submit", (ev) => {
     ev.preventDefault(); const q = $("chat-input").value.trim(); if (!q) return;
-    $("chat-input").value = ""; say(esc(q), "user"); say(reply(q));
+    $("chat-input").value = ""; say(esc(q), "user");
+    const isRequest = /(tim them|bo sung|yeu cau quet|quet them|quet vung|quet giup|dieu tra|tim tin)/.test(fold(q));
+    if (window.AI && window.AI.ready && !isRequest) askAI(q); else say(reply(q));
   });
+  setupAIControls();
   say("Chào bạn! Mình là trợ lý của Bản đồ loại trừ. Hỏi mình về tình hình một thiên thể, vùng trời đang xem, hoặc tin mới hôm nay.");
   const tab = new URLSearchParams(location.hash.slice(1)).get("tab");
   if (tab === "news" || tab === "confirmed") switchTab(tab);

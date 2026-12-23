@@ -34,11 +34,18 @@
       <div class="group-header">Hỏi tình hình</div>
       <div id="chat-log" class="chat-log"></div>
       <div class="chips" id="chat-chips"></div>
+      <div class="ai-box">
+        <div class="ai-row">
+          <select id="ai-model"><option>AI trong trình duyệt…</option></select>
+          <button type="button" id="ai-load" disabled>Bật AI (tải ~1–2 GB lần đầu)</button>
+        </div>
+        <div id="ai-status" class="muted small">Bật AI để hỏi tự do. Chạy ngay trên máy bạn (WebGPU), miễn phí, câu hỏi không gửi đi đâu.</div>
+      </div>
       <form id="chat-form" class="chat-form">
         <input id="chat-input" type="text" placeholder="Hỏi: hôm nay có gì mới? tình hình TRAPPIST-1? vùng đang xem có gì?" autocomplete="off">
         <button type="submit">Gửi</button>
       </form>
-      <div class="muted small">Trợ lý trả lời từ dữ liệu của web và bản tin hằng ngày (không gọi AI, không cần mạng ngoài).</div>
+      <div class="muted small">Chưa bật AI: trợ lý trả lời theo mẫu câu từ dữ liệu web. Bật AI: hỏi tự do, AI chạy trên máy bạn và chỉ dựa trên dữ liệu web tra được cho câu hỏi.</div>
     </div>
   </div>
 
@@ -166,5 +173,6 @@
 
   <script src="app.js"></script>
   <script src="news.js"></script>
+  <script type="module" src="ai.js"></script>
 </body>
 </html>

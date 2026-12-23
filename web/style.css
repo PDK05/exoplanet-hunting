@@ -83,6 +83,12 @@ body {
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .chips button { font-size: 12px; padding: 3px 8px; }
 .chat-form { display: flex; gap: 6px; }
+.ai-box { border: 1px solid #333; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+.ai-row { display: flex; gap: 6px; }
+.ai-row select { flex: 1; background: #222; color: #fff; border: 1px solid #555; font-size: 12px; }
+.ai-row button { font-size: 12px; }
+.msg.ai { border-left-color: #8ab4ff; }
+.msg p { margin: 2px 0; }
 .chat-form input { flex: 1; background: #222; color: #fff; border: 1px solid #555; padding: 6px 8px; font-size: 13px; }
 
 /* CỘT TRÁI */
