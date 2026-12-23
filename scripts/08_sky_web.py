@@ -179,6 +179,19 @@ def fetch_all(with_nss):
     p["seti_tar"] = cached("price2020_src.tgz", url("https://arxiv.org/e-print/1906.07750"))
     for f in ["constellations.lines.json", "constellations.json", "stars.6.json", "starnames.json", "mw.json"]:
         p[f] = cached(f, url(D3C + f))
+    # lớp "chưa được theo dõi": mọi sao Gaia DR3 trong 50 pc + danh sách mục tiêu của các chương trình săn hành tinh
+    p["gaia50"] = cached("gaia_dr3_50pc.csv", lambda: gaia_async(
+        "SELECT source_id, ra, dec, parallax, pmra, pmdec, phot_g_mean_mag, bp_rp, ruwe, non_single_star, teff_gspphot "
+        "FROM gaiadr3.gaia_source WHERE parallax > 20 AND parallax_over_error > 10").to_csv(index=False))
+    p["kepler_targets"] = cached("kepler_targets.csv", nasa("select kepid,ra,dec from keplerstellar"))
+    p["k2_targets"] = cached("k2_targets.csv", nasa("select epic_number,ra,dec from k2targets"))
+    viz = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"  # bản sao VizieR ở CfA (trang chính CDS hay chặn truy cập tự động)
+    p["harps"] = cached("harps_rvbank.tsv", url(f"{viz}?-source=J/A%2BA/636/A74/list&-out=Name,RAJ2000,DEJ2000,Nrv&-out.max=unlimited&-oc.form=d"))
+    p["hires"] = cached("hires_butler2017.tsv", url(f"{viz}?-source=J/AJ/153/208/targets&-out=Name,_RA,_DE,Nrv&-out.max=unlimited"))
+    p["lick"] = cached("lick_fischer2014.tsv", url(f"{viz}?-source=J/ApJS/210/5/table1&-out=Name,RAJ2000,DEJ2000,Time&-out.max=unlimited"))
+    p["hip50"] = cached("gaia_dr3_50pc_hip.csv", lambda: gaia_async(
+        "SELECT h.source_id, h.original_ext_source_id AS hip FROM gaiadr3.hipparcos2_best_neighbour AS h "
+        "JOIN gaiadr3.gaia_source AS g ON h.source_id = g.source_id WHERE g.parallax > 20").to_csv(index=False))
     if with_nss:
         fetch_nss()
     return p
@@ -397,6 +410,104 @@ def build_refuted(nasa_rows):
     return {"cols": ["name", "ra", "dec", "status", "system", "period_d", "a_au", "masse", "rade", "notes"], "rows": out}
 
 
+def read_vizier_tsv(path, ra_col, dec_col):
+    lines = [ln for ln in Path(path).read_text(encoding="utf-8", errors="replace").splitlines() if ln and not ln.startswith("#")]
+    head = lines[0].split("\t")
+    rows = [ln.split("\t") for ln in lines[3:]]  # bỏ dòng tên cột, dòng đơn vị, dòng gạch
+    df = pd.DataFrame(rows, columns=head[:len(rows[0])])
+    df["ra"] = pd.to_numeric(df[ra_col], errors="coerce"); df["dec"] = pd.to_numeric(df[dec_col], errors="coerce")
+    if df.ra.isna().all():  # VizieR đôi khi trả giờ–phút–giây dù đã xin độ thập phân
+        from astropy.coordinates import SkyCoord
+        import astropy.units as u
+        ok = df[ra_col].str.strip().str.len() > 0
+        c = SkyCoord(df.loc[ok, ra_col].str.strip().to_list(), df.loc[ok, dec_col].str.strip().to_list(), unit=(u.hourangle, u.deg))
+        df.loc[ok, "ra"] = c.ra.deg; df.loc[ok, "dec"] = c.dec.deg
+    return df.dropna(subset=["ra", "dec"])
+
+
+def star_kind(bp_rp, abs_g):
+    """Phân loại thô theo biểu đồ màu – cấp sao tuyệt đối (Gaia)."""
+    if pd.isna(bp_rp) or pd.isna(abs_g):
+        return "chưa rõ (thiếu màu)"
+    if abs_g > 2.8 * bp_rp + 9:
+        return "sao lùn trắng"
+    if abs_g < 2.5 and bp_rp > 0.8:
+        return "sao khổng lồ"
+    if bp_rp < 0.5: return "sao A hoặc nóng hơn"
+    if bp_rp < 0.75: return "sao F"
+    if bp_rp < 1.0: return "sao G"
+    if bp_rp < 1.8: return "sao K"
+    return "sao lùn M"
+
+
+def build_untracked(p, layers):
+    """Sao Gaia DR3 trong 50 pc chưa có trong chương trình săn hành tinh nào (khớp tọa độ, có lùi chuyển động riêng về J2000)."""
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    g = pd.read_csv(p["gaia50"])
+    dt = 16.0  # Gaia DR3 ở kỷ nguyên 2016.0 → J2000
+    ra00 = g.ra - g.pmra.fillna(0) * dt / 3.6e6 / np.cos(np.radians(g.dec))
+    de00 = g.dec - g.pmdec.fillna(0) * dt / 3.6e6
+    c16 = SkyCoord(g.ra.to_numpy() * u.deg, g.dec.to_numpy() * u.deg)
+    c00 = SkyCoord(ra00.to_numpy() * u.deg, de00.to_numpy() * u.deg)
+    tracked = {}
+
+    def mark(label, ra, dec, tol=10):
+        if len(ra) == 0:
+            return
+        cat = SkyCoord(np.asarray(ra, float) * u.deg, np.asarray(dec, float) * u.deg)
+        hit = np.zeros(len(g), bool)
+        for c in (c16, c00):
+            _, d, _ = c.match_to_catalog_sky(cat)
+            hit |= d.arcsec < tol
+        for i in np.flatnonzero(hit):
+            tracked.setdefault(i, []).append(label)
+
+    col = lambda name, c: [r[layers[name]["cols"].index(c)] for r in layers[name]["rows"]]
+    mark("NASA (hệ có hành tinh)", col("nasa", "ra"), col("nasa", "dec"))
+    kt = pd.read_csv(p["kepler_targets"]).dropna(); mark("Kepler (theo dõi transit 4 năm)", kt.ra, kt.dec, 5)
+    k2 = pd.read_csv(p["k2_targets"]).dropna(); mark("K2 (theo dõi transit ~80 ngày)", k2.ra, k2.dec, 5)
+    toi = pd.read_csv(p["toi"]).dropna(subset=["ra"]); mark("TESS TOI", toi.ra, toi.dec)
+    mark("Breakthrough Listen (SETI)", col("seti", "ra"), col("seti", "dec"), 30)
+    h = read_vizier_tsv(p["harps"], "RAJ2000", "DEJ2000"); mark("HARPS (vận tốc xuyên tâm)", h.ra, h.dec)
+    k = read_vizier_tsv(p["hires"], "_RA", "_DE"); mark("HIRES/Keck (vận tốc xuyên tâm)", k.ra, k.dec, 20)
+    lk = read_vizier_tsv(p["lick"], "RAJ2000", "DEJ2000"); mark("Lick (vận tốc xuyên tâm, 25 năm)", lk.ra, lk.dec, 30)
+    hip = dict(pd.read_csv(p["hip50"]).astype({"hip": str}).itertuples(index=False, name=None))
+    known_gaia = set(int(r[0]) for r in layers["gaia_dr4"]["rows"]) | set(int(r[0]) for r in layers["gaia_dr3"]["rows"])
+    nss_ids = set()
+    for f in (CACHE / "nss").glob("*.csv.gz"):
+        nss_ids |= set(pd.read_csv(f, usecols=["source_id"]).source_id)
+    rows, stats = [], {}
+    for i, q in enumerate(g.itertuples()):
+        why_tracked = tracked.get(i, [])
+        if q.non_single_star and q.non_single_star > 0 or q.source_id in nss_ids:
+            why_tracked = why_tracked + ["Gaia: sao không đơn"]
+        if q.source_id in known_gaia:
+            why_tracked = why_tracked + ["Gaia: ứng viên đồng hành"]
+        dist = 1000 / q.parallax
+        abs_g = q.phot_g_mean_mag + 5 * math.log10(q.parallax / 100) if pd.notna(q.phot_g_mean_mag) else None
+        kind = star_kind(q.bp_rp, abs_g)
+        key = "đã theo dõi" if why_tracked else "chưa"
+        stats.setdefault(kind, {"đã theo dõi": 0, "chưa": 0})[key] += 1
+        if why_tracked:
+            continue
+        sunlike = int(pd.notna(q.bp_rp) and 0.78 <= q.bp_rp <= 0.90 and abs_g is not None and 4.2 <= abs_g <= 5.3 and (pd.isna(q.ruwe) or q.ruwe < 1.4))
+        h_id = hip.get(q.source_id)
+        # chất lượng: "tốt" = có màu, RUWE < 1,4 (đo đơn sao sạch), đủ sáng để đo vận tốc xuyên tâm (G < 12), không phải sao lùn trắng
+        flaws = []
+        if pd.isna(q.bp_rp): flaws.append("Gaia thiếu số đo màu (có thể là sao nền đo nhầm thị sai)")
+        if pd.notna(q.ruwe) and q.ruwe >= 1.4: flaws.append(f"RUWE {q.ruwe:.1f} ≥ 1,4 (đo kém hoặc có đồng hành)")
+        if kind == "sao lùn trắng": flaws.append("sao lùn trắng")
+        if pd.isna(q.phot_g_mean_mag) or q.phot_g_mean_mag >= 12: flaws.append("quá mờ để đo vận tốc xuyên tâm (G ≥ 12)")
+        rows.append([str(q.source_id), r(q.ra, 5), r(q.dec, 5), r(dist, 2), r(q.phot_g_mean_mag, 2), r(q.bp_rp, 3), r(abs_g, 2),
+                     r(q.ruwe, 2), r(q.teff_gspphot, 0), kind, f"HIP {h_id}" if h_id else None, "; ".join(flaws) or None, sunlike])
+    print(f"  sao trong 50 pc: {len(g):,}; chưa được theo dõi: {len(rows):,}; trong đó giống Mặt Trời: {sum(x[-1] for x in rows):,}", flush=True)
+    print(f"  trong đó tin được và đủ sáng (G < 12): {sum(1 for x in rows if not x[-2]):,}", flush=True)
+    return {"cols": ["source_id", "ra", "dec", "dist_pc", "gmag", "bp_rp", "abs_g", "ruwe", "teff", "kind", "hip", "flaws", "sunlike"], "rows": rows,
+            "stats": stats, "programs": ["NASA (hệ có hành tinh)", "Kepler", "K2", "TESS TOI", "Breakthrough Listen", "HARPS", "HIRES/Keck", "Lick",
+                                         "Gaia (sao không đơn, ứng viên đồng hành)"]}
+
+
 def build_sky(p):
     lines = json.loads(Path(p["constellations.lines.json"]).read_text(encoding="utf-8"))
     names = json.loads(Path(p["constellations.json"]).read_text(encoding="utf-8"))
@@ -480,6 +591,7 @@ def main():
     layers["gaia_dr4"], layers["gaia_dr3"], known = build_gaia(p)
     layers["seti"] = build_seti(p)
     layers["refuted"] = build_refuted(layers["nasa"]["rows"])
+    layers["untracked"] = build_untracked(p, layers)
     for name, data in layers.items():
         (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"  {name}: {len(data['rows']):,} thiên thể", flush=True)

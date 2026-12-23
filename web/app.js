@@ -19,6 +19,8 @@ const state = {
 
 const LAYERS = [
   { id: "nss", label: "Gaia DR3+DR4: sao KHÔNG đơn (sao đôi, gia tốc, hệ nhiều sao)", color: "#4d74b0", on: true },
+  { id: "untracked_faint", label: "Chưa được theo dõi nhưng mờ / không chắc (thiếu màu, RUWE cao, sao lùn trắng, G ≥ 12)", color: "#2f6b48", size: 1.5, on: false },
+  { id: "untracked", label: "CHƯA được theo dõi: sao tin được, đủ sáng (≤ 50 pc, G < 12)", color: "#4fd17f", size: 3, on: true },
   { id: "gaia_dr3", label: "Gaia DR3: đồng hành ≥ 3 M_Jup / transit sâu", color: "#6fa8ff", size: 1.6, on: true },
   { id: "gaia_dr4", label: "Gaia DR4: ứng viên khí khổng lồ / sao lùn nâu", color: "#c9a0ff", size: 1.6, on: true },
   { id: "toi_fp", label: "TESS TOI: dương tính giả", color: "#8a7346", size: 1.6, on: true },
@@ -28,6 +30,7 @@ const LAYERS = [
   { id: "nasa_no_hz", label: "NASA: không có hành tinh trong vùng sống", color: "#9aa0aa", size: 2.2, on: true },
   { id: "nasa_giant_hz", label: "NASA: hành tinh vùng sống là khí / mini-Neptune", color: "#ff9f40", size: 3.4, on: true },
   { id: "nasa_rock_hz", label: "NASA: hành tinh đá vùng sống, sao không giống Mặt Trời", color: "#ff4d6d", size: 4.6, on: true },
+  { id: "untracked_sun", label: "Sao giống Mặt Trời CHƯA được theo dõi (≤ 50 pc)", color: "#7dff8a", size: 5, on: true },
   { id: "seti", label: "Hoài nghi SETI (Breakthrough Listen)", color: "#33e0ff", ring: true, size: 5, on: true },
   { id: "refuted", label: "Hành tinh từng công bố rồi bị bác / còn treo", color: "#ffffff", cross: true, size: 6, on: true },
 ];
@@ -69,7 +72,7 @@ async function loadJSON(name) {
 function col(src, name) { return data[src].cols.indexOf(name); }
 
 async function loadAll() {
-  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "meta"];
+  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta"];
   const res = await Promise.all(names.map((n) => loadJSON(n + ".json").catch(() => null)));
   names.forEach((n, i) => { data[n] = res[i]; });
   sky = data.sky;
@@ -83,6 +86,8 @@ async function loadAll() {
   data.gaia_dr3.rows.forEach((r, i) => add("gaia_dr3", "gaia_dr3", r, i));
   data.seti.rows.forEach((r, i) => add("seti", "seti", r, i));
   data.refuted.rows.forEach((r, i) => add("refuted", "refuted", r, i));
+  if (data.untracked) data.untracked.rows.forEach((r, i) => add(r[col("untracked", "sunlike")] ? "untracked_sun"
+    : r[col("untracked", "flaws")] ? "untracked_faint" : "untracked", "untracked", r, i));
   for (const l of LAYERS) if (l.id !== "nss") { objs[l.id] = pack(buckets[l.id]); l.count = objs[l.id].n; }
   // sao không đơn
   try {
@@ -477,6 +482,7 @@ function nameOf(ref) {
   const row = data[ref.src].rows[ref.i];
   if (ref.src === "koi") return row[2] ? `${row[0]} (${row[2]})` : row[0];
   if (ref.src === "gaia_dr4" || ref.src === "gaia_dr3") return row[col(ref.src, "known_system")] || `Gaia ${ref.src.slice(-3).toUpperCase()} ${row[0]}`;
+  if (ref.src === "untracked") return row[col("untracked", "hip")] || `Gaia DR3 ${row[0]}`;
   return row[0];
 }
 
@@ -604,6 +610,18 @@ function showInfo(ref) {
         tr([["Loại phổ", g("sptype")], ["Khoảng cách", g("dist_pc") && `${nf(g("dist_pc"), 1)} pc`], ["Dải tần đã nghe", g("bands").join("; ")],
             ["Ngưỡng EIRP", e && `${e.toExponential(2)} W`], ...pos]) +
         `<div class="links">${link(`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(g("name").replace("HIP", "HIP "))}`, "SIMBAD")}${link("https://arxiv.org/abs/1906.07750", "Price et al. 2020")}${coordLinks(ra, dec).join("")}</div>`;
+    } else if (src === "untracked") {
+      const sun = g("sunlike"), progs = data.untracked.programs.join(", ");
+      html = `<h3>${esc(nameOf(ref))}</h3><div class="sub">${sun ? "Sao giống Mặt Trời " : "Sao "}CHƯA được chương trình săn hành tinh nào theo dõi · Gaia DR3 ${g("source_id")}</div>` +
+        `<div class="why ${sun ? "ok" : ""}"><b>Chưa được theo dõi:</b> không có trong ${esc(progs)}. ` +
+        `${sun ? "Sao đơn, màu và độ sáng tuyệt đối giống Mặt Trời, ở gần: mục tiêu đáng săn." : "Chưa biết có hành tinh hay không."}</div>` +
+        (g("flaws") ? `<div class="why"><b>Lưu ý:</b> ${esc(g("flaws"))}</div>` : "") +
+        tr([["Loại sao (ước từ màu Gaia)", g("kind")], ["Khoảng cách", `${nf(g("dist_pc"), 2)} pc ≈ ${nf(g("dist_pc") * 3.2616, 1)} năm ánh sáng`],
+            ["Cấp sao G", nf(g("gmag"), 2)], ["Màu BP − RP", nf(g("bp_rp"), 3)], ["Cấp sao tuyệt đối G", nf(g("abs_g"), 2)],
+            ["Nhiệt độ (Gaia GSP-Phot)", g("teff") && `${nf(g("teff"), 0)} K`], ["RUWE (≈1: sao đơn)", nf(g("ruwe"), 2)], ...pos]) +
+        `<div class="muted small">Chỉ kiểm tra các danh sách công khai trên; sao vẫn có thể đã được một chương trình khác (CORALIE, SOPHIE, HARPS-N, ESPRESSO, CARMENES…) quan sát. Mọi sao đều đã được TESS chụp ở chế độ toàn trường, nhưng không đủ nhạy với một Trái Đất.</div>` +
+        `<div class="links">${g("hip") ? link(`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(g("hip"))}`, "SIMBAD") : ""}` +
+        `${link(`https://vizier.cds.unistra.fr/viz-bin/VizieR-S?Gaia%20DR3%20${g("source_id")}`, "VizieR Gaia DR3")}${coordLinks(ra, dec).join("")}</div>`;
     } else if (src === "refuted") {
       html = `<h3>${esc(g("name"))}</h3><div class="sub">${g("status") === "refuted" ? "Hành tinh từng công bố rồi BỊ BÁC" : "Ứng viên còn đang treo"} · hệ ${esc(g("system"))}</div>` +
         tr([["Chu kỳ (đã công bố)", g("period_d") && `${nf(g("period_d"), 2)} ngày`], ["Bán trục lớn", g("a_au") && `${nf(g("a_au"), 3)} AU`],
@@ -640,6 +658,8 @@ function buildSearch() {
   data.gaia_dr3.rows.forEach((r, i) => add(r[0], { src: "gaia_dr3", i }, "Gaia DR3"));
   data.seti.rows.forEach((r, i) => add(r[0].replace("HIP", "HIP "), { src: "seti", i }, "SETI"));
   data.refuted.rows.forEach((r, i) => add(r[0], { src: "refuted", i }, "bị bác"));
+  if (data.untracked) data.untracked.rows.forEach((r, i) => { const k = r[col("untracked", "sunlike")] ? "chưa theo dõi, giống Mặt Trời" : "chưa theo dõi";
+    add(r[col("untracked", "hip")], { src: "untracked", i }, k); add(`Gaia DR3 ${r[0]}`, { src: "untracked", i }, k); });
   sky.stars.forEach((s, i) => { add(s[5], { src: "star", i }, "sao sáng"); add(s[6], { src: "star", i }, "sao sáng"); add(`HIP ${s[4]}`, { src: "star", i }, "sao sáng"); });
 }
 
@@ -682,7 +702,10 @@ function buildPanels() {
   const m = data.meta, c = m.criteria;
   $("criteria").innerHTML = `Sao song sinh Mặt Trời: Teff ${c.teff[0]}–${c.teff[1]} K, M ${c.mass.join("–")} M☉, R ${c.rad.join("–")} R☉, [Fe/H] ${c.met.join("…")}, logg ${c.logg.join("–")}, tuổi ${c.age.join("–")} tỷ năm; ` +
     `hành tinh đá R ≤ 1,5 R⊕ (hoặc M ≤ 5 M⊕); vùng có thể sống bảo thủ (Kopparapu 2013). Sao đôi / nhiều sao cũng không đạt (Mặt Trời là sao đơn).<br>` +
-    `<b>Kết quả: ${m.passed} thiên thể đạt.</b> "Không đạt" chủ yếu vì chưa đo được (transit Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm), không có nghĩa là không có.<br>Dữ liệu dựng lúc ${m.built}.`;
+    `<b>Kết quả: ${m.passed} thiên thể đạt.</b> "Không đạt" chủ yếu vì chưa đo được (transit Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm), không có nghĩa là không có.<br>` +
+    (data.untracked ? `<b>Chưa được theo dõi (≤ 50 pc):</b> ${(objs.untracked.n + objs.untracked_sun.n + objs.untracked_faint.n).toLocaleString("vi-VN")} / ${Object.values(data.untracked.stats).reduce((s, v) => s + v["đã theo dõi"] + v["chưa"], 0).toLocaleString("vi-VN")} sao Gaia DR3; ` +
+      `tin được và đủ sáng (G < 12): ${(objs.untracked.n + objs.untracked_sun.n).toLocaleString("vi-VN")}, trong đó ${objs.untracked_sun.n} sao giống Mặt Trời. Theo loại (chưa / tổng): ${Object.entries(data.untracked.stats).map(([k, v]) => `${k} ${v["chưa"]}/${v["chưa"] + v["đã theo dõi"]}`).join("; ")}.<br>` : "") +
+    `Dữ liệu dựng lúc ${m.built}.`;
 }
 
 function setTimeInput() {
