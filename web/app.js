@@ -20,6 +20,8 @@ const state = {
 const LAYERS = [
   { id: "nss", label: "Gaia DR3+DR4: sao KHÔNG đơn (sao đôi, gia tốc, hệ nhiều sao)", color: "#4d74b0", on: true },
   { id: "vari", label: "Gaia: sao CÓ THỂ biến quang (DR4 mật độ khi nhìn rộng; DR3 từng sao khi phóng to)", color: "#e0943a", on: true },
+  { id: "vsx", label: "Sao biến quang ĐÃ XÁC NHẬN (AAVSO VSX; từng sao khi phóng to)", color: "#ff4f9a", on: true },
+  { id: "gcvs", label: "Sao biến quang có tên (GCVS: Mira, Algol, δ Cep…)", color: "#ff9cc9", size: 1.4, on: true },
   { id: "untracked_faint", label: "Chưa được theo dõi nhưng mờ / không chắc (thiếu màu, RUWE cao, sao lùn trắng, G ≥ 12)", color: "#2f6b48", size: 1.5, on: false },
   { id: "untracked", label: "CHƯA được theo dõi: sao tin được, đủ sáng (≤ 50 pc, G < 12)", color: "#4fd17f", size: 3, on: true },
   { id: "gaia_dr3", label: "Gaia DR3: đồng hành ≥ 3 M_Jup / transit sâu", color: "#6fa8ff", size: 1.6, on: true },
@@ -73,7 +75,7 @@ async function loadJSON(name) {
 function col(src, name) { return data[src].cols.indexOf(name); }
 
 async function loadAll() {
-  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta", "updates", "news", "paper_summaries", "confirmed"];
+  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta", "updates", "news", "paper_summaries", "confirmed", "gcvs"];
   const res = await Promise.all(names.map((n) => loadJSON(n + ".json").catch(() => null)));
   names.forEach((n, i) => { data[n] = res[i]; });
   // lớp "Mới cập nhật" dựng từ lần quét gần nhất (scripts/09_daily_scan.py)
@@ -98,6 +100,7 @@ async function loadAll() {
   if (data.untracked) data.untracked.rows.forEach((r, i) => add(r[col("untracked", "sunlike")] ? "untracked_sun"
     : r[col("untracked", "flaws")] ? "untracked_faint" : "untracked", "untracked", r, i));
   data.upd.rows.forEach((r, i) => add("updates", "upd", r, i));
+  if (data.gcvs) data.gcvs.rows.forEach((r, i) => r[1] != null && add("gcvs", "gcvs", r, i));
   for (const l of LAYERS) if (!TILESETS[l.id]) { objs[l.id] = pack(buckets[l.id]); l.count = objs[l.id].n; }
   await Promise.all(Object.keys(TILESETS).map(loadTileset));  // sao không đơn, sao có thể biến quang
   buildSearch();
@@ -341,6 +344,8 @@ const TILESETS = {
          color: (t) => NSS_COLORS[t % 5] || "#4d74b0", tiles: new Map(), meta: null, grid: null },
   vari: { dir: "vari", gridFile: "density_dr4_0p5deg.u32", gridType: Uint32Array, gridColor: "#e0943a", alpha: 0.35,
           color: (t) => (t === 0 ? "#c98a4a" : t === 4 ? "#ffd27a" : "#ffb347"), tiles: new Map(), meta: null, grid: null },
+  vsx: { dir: "vsx", gridFile: "density_0p5deg.u16", gridType: Uint16Array, gridColor: "#ff4f9a", alpha: 0.4,
+         color: (t) => (t === 1 ? "#ff7fb6" : t === 6 || t === 8 ? "#ff4f9a" : "#ff9cc9"), tiles: new Map(), meta: null, grid: null },
 };
 
 async function loadTileset(id) {
@@ -399,12 +404,13 @@ async function loadTile(id, j, i) {
   try {
     const buf = await (await fetch(`data/${ts.dir}/t${String(j).padStart(2, "0")}_${String(i).padStart(2, "0")}.bin`)).arrayBuffer();
     const n = ts.meta.tiles[key], u = new Uint16Array(buf, 0, 2 * n), t = new Uint8Array(buf, 4 * n, n);
+    const extra = ts.meta.extra ? new Uint32Array(buf.slice(5 * n, 9 * n)) : null;  // vd. OID của VSX (sau phần mã loại)
     const v = new Float32Array(3 * n), radec = new Float32Array(2 * n);
     for (let k = 0; k < n; k++) {
       const ra = i * 5 + u[2 * k] / 65535 * 5, dec = j * 5 - 90 + u[2 * k + 1] / 65535 * 5, w = unit(ra, dec);
       v[3 * k] = w[0]; v[3 * k + 1] = w[1]; v[3 * k + 2] = w[2]; radec[2 * k] = ra; radec[2 * k + 1] = dec;
     }
-    ts.tiles.set(key, { v, t, n, radec });
+    ts.tiles.set(key, { v, t, n, radec, extra });
   } catch (e) { ts.tiles.delete(key); }
   state.dirty = true;
 }
@@ -501,7 +507,7 @@ function objRef(layer, i) {
 
 function nameOf(ref) {
   if (ref.src === "star") { const s = sky.stars[ref.i]; return s[5] || s[6] || `HIP ${s[4]}`; }
-  if (ref.src === "tile") return ref.set === "vari" ? "Gaia: sao có thể biến quang" : "Gaia: sao không đơn";
+  if (ref.src === "tile") return { vari: "Gaia: sao có thể biến quang", vsx: "Sao biến quang (VSX)" }[ref.set] || "Gaia: sao không đơn";
   const row = data[ref.src].rows[ref.i];
   if (ref.src === "koi") return row[2] ? `${row[0]} (${row[2]})` : row[0];
   if (ref.src === "gaia_dr4" || ref.src === "gaia_dr3") return row[col(ref.src, "known_system")] || `Gaia ${ref.src.slice(-3).toUpperCase()} ${row[0]}`;
@@ -581,13 +587,28 @@ function showInfo(ref) {
     html = `<h3>${esc(s[5] || s[6] || "HIP " + s[4])}</h3><div class="sub">Sao sáng (nền trời, không thuộc dữ liệu loại trừ)</div>` +
       tr([["Ký hiệu", s[6]], ["HIP", s[4]], ["HD", s[7]], ["Cấp sao V", nf(s[2], 2)], ["Chỉ số màu B−V", nf(s[3], 2)], ...pos]) +
       `<div class="links">${link(`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+${s[4]}`, "SIMBAD")}${coordLinks(ra, dec).join("")}</div>`;
+  } else if (src === "tile" && ref.set === "vsx") {
+    const ts = TILESETS.vsx, tile = ts.tiles.get(ref.key), code = tile.t[ref.n], oid = tile.extra[ref.n];
+    html = `<h3>Sao biến quang đã xác nhận</h3><div class="sub">AAVSO VSX (cờ V = 0: đã xác nhận) · kiểu: ${esc(ts.meta.classes[String(code)] || "?")}</div>` +
+      why("Biến quang đã được xác nhận trong tài liệu: không ổn định như Mặt Trời.") + tr(pos) +
+      `<div class="muted small">Tên, chu kỳ, biên độ và tài liệu gốc xem trên trang VSX của sao (web chỉ lưu vị trí, kiểu và mã OID để nhẹ).</div>` +
+      `<div class="links">${link(`https://www.aavso.org/vsx/index.php?view=detail.top&oid=${oid}`, "Trang VSX của sao này")}${coordLinks(ra, dec).join("")}</div>`;
+  } else if (src === "gcvs") {
+    const row = data.gcvs.rows[ref.i], g = (c) => row[col("gcvs", c)];
+    html = `<h3>${esc(g("name"))}</h3><div class="sub">Sao biến quang có tên (GCVS) · ${esc(data.gcvs.groups[String(g("group"))] || "")}</div>` +
+      why("Sao biến quang đã xác nhận: không ổn định như Mặt Trời.") +
+      tr([["Kiểu (mã GCVS)", g("type")], ["Cấp sao lúc sáng nhất", nf(g("mag_max"), 2)], ["Cấp sao lúc tối nhất / biên độ", nf(g("mag_min"), 2)],
+          ["Chu kỳ", g("period_d") && `${nf(g("period_d"), 4)} ngày`], ...pos]) +
+      `<div class="links">${link(`https://www.aavso.org/vsx/index.php?view=results.get&ident=${encodeURIComponent(g("name"))}`, "VSX")}` +
+      `${link(`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(g("name"))}`, "SIMBAD")}${coordLinks(ra, dec).join("")}</div>`;
   } else if (src === "tile" && ref.set === "vari") {
     const ts = TILESETS.vari, code = ts.tiles.get(ref.key).t[ref.n], cls = ts.meta.classes[String(code)] || "chưa phân loại";
     html = `<h3>Sao có thể biến quang (Gaia DR3)</h3><div class="sub">Kiểu biến quang (bộ phân loại Gaia): ${esc(cls)}</div>` +
       why("Độ sáng thay đổi: không ổn định như Mặt Trời, và là nguồn tín hiệu giả hàng đầu khi săn hành tinh (transit giả, vận tốc xuyên tâm giả).") +
       tr([...pos, ["Độ chính xác vị trí trong web", "≈ ±1′: suy từ ô HEALPix mã hóa trong source_id (bảng biến quang của Gaia không ghi tọa độ)"]]) +
-      `<div class="muted small">Từng sao chỉ có cho DR3 (${ts.meta.count_dr3.toLocaleString("vi-VN")} sao). DR4 có ${ts.meta.count_dr4.toLocaleString("vi-VN")} sao có thể biến quang, ` +
-      `quá lớn để đưa lên web nên chỉ hiện dạng mật độ khi nhìn rộng.</div>` +
+      `<div class="muted small">Từng sao chỉ có cho DR3 (${ts.meta.count_dr3.toLocaleString("vi-VN")} sao). DR4 gắn cờ ${ts.meta.count_dr4.toLocaleString("vi-VN")} sao ` +
+      `(${Object.entries(ts.meta.dr4_by_flag || {}).map(([k, v]) => `${k} ${v.toLocaleString("vi-VN")}`).join(", ")}), quá nhiều để đưa lên web nên chỉ hiện dạng mật độ khi nhìn rộng. ` +
+      `Lưu ý: DR4 rất nhạy, gắn cờ cả dao động chỉ cỡ 1% (vết sao), nhiều sao trong số đó vẫn khá giống Mặt Trời.</div>` +
       `<div class="links">${link(`https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=I/358/vclassre&-c=${ra.toFixed(5)}%20${dec.toFixed(5)}&-c.rs=60`, "VizieR Gaia DR3 biến quang")}${coordLinks(ra, dec).join("")}</div>`;
   } else if (src === "tile") {
     const ts = TILESETS.nss, t = ts.tiles.get(ref.key), code = t.t[ref.n], table = ts.meta.tables[code % 5] || "Gaia NSS";
@@ -658,6 +679,7 @@ function showInfo(ref) {
         `<div class="why ${sun ? "ok" : ""}"><b>Chưa được theo dõi:</b> không có trong ${esc(progs)}. ` +
         `${sun ? "Sao đơn, màu và độ sáng tuyệt đối giống Mặt Trời, ở gần: mục tiêu đáng săn." : "Chưa biết có hành tinh hay không."}</div>` +
         (g("flaws") ? `<div class="why"><b>Lưu ý:</b> ${esc(g("flaws"))}</div>` : "") +
+        (g("vari_note") ? `<div class="muted small">${esc(g("vari_note"))} (ngưỡng loại: biên độ ≥ 0,01 mag ≈ 1%, gấp ~10 lần dao động của Mặt Trời).</div>` : "") +
         tr([["Loại sao (ước từ màu Gaia)", g("kind")], ["Khoảng cách", `${nf(g("dist_pc"), 2)} pc ≈ ${nf(g("dist_pc") * 3.2616, 1)} năm ánh sáng`],
             ["Cấp sao G", nf(g("gmag"), 2)], ["Màu BP − RP", nf(g("bp_rp"), 3)], ["Cấp sao tuyệt đối G", nf(g("abs_g"), 2)],
             ["Nhiệt độ (Gaia GSP-Phot)", g("teff") && `${nf(g("teff"), 0)} K`], ["RUWE (≈1: sao đơn)", nf(g("ruwe"), 2)], ...pos]) +
@@ -707,6 +729,12 @@ function buildSearch() {
   data.gaia_dr3.rows.forEach((r, i) => add(r[0], { src: "gaia_dr3", i }, "Gaia DR3"));
   data.seti.rows.forEach((r, i) => add(r[0].replace("HIP", "HIP "), { src: "seti", i }, "SETI"));
   data.refuted.rows.forEach((r, i) => add(r[0], { src: "refuted", i }, "bị bác"));
+  if (data.gcvs) {
+    // tên thường gọi của vài sao biến quang nổi tiếng → mã GCVS
+    const nick = { "omi Cet": "Mira", "bet Per": "Algol", "del Cep": "Delta Cephei", "alf Ori": "Betelgeuse", "R CrB": "R Coronae Borealis",
+                   "eta Car": "Eta Carinae", "chi Cyg": "Chi Cygni", "khi Cyg": "Chi Cygni", "RR Lyr": "RR Lyrae", "bet Lyr": "Sheliak (beta Lyrae)", "eps Aur": "Epsilon Aurigae" };
+    data.gcvs.rows.forEach((r, i) => { add(r[0], { src: "gcvs", i }, "sao biến quang"); if (nick[r[0]]) add(nick[r[0]], { src: "gcvs", i }, `sao biến quang (${r[0]})`); });
+  }
   if (data.untracked) data.untracked.rows.forEach((r, i) => { const k = r[col("untracked", "sunlike")] ? "chưa theo dõi, giống Mặt Trời" : "chưa theo dõi";
     add(r[col("untracked", "hip")], { src: "untracked", i }, k); add(`Gaia DR3 ${r[0]}`, { src: "untracked", i }, k); });
   sky.stars.forEach((s, i) => { add(s[5], { src: "star", i }, "sao sáng"); add(s[6], { src: "star", i }, "sao sáng"); add(`HIP ${s[4]}`, { src: "star", i }, "sao sáng"); });

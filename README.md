@@ -68,6 +68,8 @@ Có 2 tab: **Quan sát** (bản đồ) và **Tin tức** (bản tin hằng ngày
 
 `web/` là trang tĩnh (giao diện theo [Telescope-Calculator](https://github.com/PDK05/Telescope-Calculator)) vẽ bầu trời nhìn từ Hà Nội, tâm là thiên đỉnh, quay mặt về hướng Bắc (Bắc ở dưới, Đông bên phải). Kéo để xoay, cuộn để phóng to tới cỡ giây cung, bấm vào một điểm để xem đủ thông tin và lý do không đạt, tìm theo tên (Kepler-452, KOI-7711.01, TOI-700, TIC…, HIP…, tên sao sáng). Đổi được thời gian, vị trí quan sát, bật tắt từng lớp dữ liệu. Sao không đơn của Gaia hiện dạng mật độ khi nhìn rộng, và từng sao khi thị trường dưới 10°. Đường dẫn nhận thông số, vd. `#q=Kepler-452&fov=3` hoặc `#t=2026-12-24T04:00&az=90&alt=30`.
 
+Lớp sao biến quang: **có thể biến quang** (Gaia DR3 từng sao, 11,75 triệu; DR4 mật độ của 392 triệu sao gắn cờ `VARIABLE`/`POSSIBLE`) và **đã ghi nhận** (AAVSO VSX 8,06 triệu sao cờ V = 0, GCVS 60 nghìn sao có tên, tìm được theo tên như Mira, Algol). Sao biến quang (DR3, hoặc DR4 `VARIABLE` biên độ ≥ 1%) bị loại khỏi danh sách "giống Mặt Trời chưa được theo dõi". Trợ lý có thể bật **AI chạy trong trình duyệt** (WebLLM, Qwen2.5, WebGPU): hỏi tự do, miễn phí, không khóa; trang tra dữ liệu web liên quan trước rồi AI chỉ diễn đạt từ đó.
+
 Trang cần chạy qua một HTTP server (mở thẳng file `index.html` thì trình duyệt chặn tải dữ liệu). Không có thiên thể nào đạt tiêu chí, chủ yếu vì chưa đo được: transit của một Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm. Lớp "hoài nghi" SETI chỉ loại máy phát vô tuyến băng hẹp đủ mạnh, đúng dải tần và lúc nghe.
 
 ## Làm bằng Google Sheets
@@ -86,6 +88,7 @@ Mọi bước đều xuất CSV vừa đủ nhỏ để mở bằng Google Sheet
 - Đường cong ánh sáng: [Kepler, MAST](https://archive.stsci.edu/missions-and-data/kepler), tải qua [Lightkurve](https://lightkurve.github.io/lightkurve/).
 - Thông số hành tinh và ứng viên KOI: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) (bảng `pscomppars`, `q1_q17_dr25_koi`).
 - Khoảng cách: [Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) (ESA).
+- Bước 8 (biến quang): Gaia `vari_summary`, `vari_classifier_result`, `phot_variable_flag`; [AAVSO VSX](https://www.aavso.org/vsx/) và [GCVS](http://www.sai.msu.su/gcvs/gcvs/) qua VizieR (B/vsx, B/gcvs).
 - Bước 8: TESS TOI (NASA Exoplanet Archive, bảng `toi`); Gaia DR3/DR4 (bảng ứng viên ngoại hành tinh, `nss_*`, `binary_masses`, `vari_planetary_transit`, [Gaia Archive](https://gea.esac.esa.int/archive/)); Breakthrough Listen ([Price et al. 2020](https://arxiv.org/abs/1906.07750)); nền trời (sao, chòm sao, Ngân Hà) từ [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3).
 - Phổ khí quyển đã công bố: NASA Exoplanet Archive (bảng `transitspec`, `emissionspec`, `spectra`); cấp sao J, K từ `pscomppars`.
 
