@@ -19,7 +19,7 @@
   }
  ],
  "notes": [
-  "b: ứng viên vệ tinh ~2,6 R⊕ Kepler-1708 b-i (Kipping et al. 2022), đang tranh cãi. Pipeline repo: outputs/Kepler1708_report.md, _moons.md."
+  "b: ứng viên vệ tinh ~2,6 R⊕ Kepler-1708 b-i (Kipping et al. 2022), đang tranh cãi; preprint SORD 2/2026 (chưa bình duyệt) cũng cho là nhiễu. Pipeline repo: outputs/Kepler1708_report.md, _moons.md."
  ],
  "source": "NASA pscomppars + bài báo (bước 7)"
 }

@@ -19,7 +19,7 @@
   }
  ],
  "notes": [
-  "b: ứng viên vệ tinh cỡ Sao Hải Vương Kepler-1625 b-i (Teachey & Kipping 2018), đang tranh cãi (Heller & Hippke 2024). Pipeline repo: outputs/Kepler1625_report.md, _moons.md."
+  "b: ứng viên vệ tinh cỡ Sao Hải Vương Kepler-1625 b-i (Teachey & Kipping 2018), đang tranh cãi (Heller & Hippke 2024). 2/2026: preprint SORD (Zenodo, chưa bình duyệt) cho rằng tín hiệu do tối rìa sao + nhiễu tương quan. Pipeline repo: outputs/Kepler1625_report.md, _moons.md."
  ],
  "source": "NASA pscomppars + bài báo (bước 7)"
 }

@@ -66,13 +66,17 @@ SYSTEMS = {
     "Proxima Centauri": {
         "host": "Proxima Cen",
         "extra": [{"name": "Proxima Cen c", "status": "candidate", "a_au": 1.49, "period_days": 1928, "mass_earth": 7.0}],
-        "notes": ["? c (Damasso et al. 2020, chu kỳ ~5 năm): tín hiệu RV yếu, chu kỳ gần bằng thời gian quan sát, chưa được nhóm độc lập xác nhận."],
+        "notes": ["? c (Damasso et al. 2020, chu kỳ ~5 năm): tín hiệu RV yếu, chu kỳ gần bằng thời gian quan sát, chưa được nhóm độc lập xác nhận. "
+                  "12/2026 (Kervella et al., Gaia DR4): trắc vị thấy sao dao động chu kỳ ~5,8 ± 2 năm, khối lượng ~5,2 ± 3,9 M⊕, "
+                  "không tương quan với bùng sáng: lần đầu có phương pháp độc lập ủng hộ, nhưng vẫn là ứng viên. "
+                  "Quỹ đạo vẽ ở đây vẫn theo Damasso 2020 (a 1,49 AU, Mp sin i ~7 M⊕)."],
     },
     "Alpha Centauri A": {
         "host": None,
         "star": {"teff": 5790, "radius_rsun": 1.22, "lum_lsun": 1.52, "distance_pc": 1.347},
         "extra": [{"name": "α Cen A S1", "label": "S1", "status": "candidate", "a_au": 1.6, "period_days": 900, "radius_earth": 11.2}],
         "notes": ["? S1 (Sanghi, Beichman et al. 2025): chấm sáng JWST MIRI 8/2024, chưa thấy lại (2/2025, 4/2025). "
+                  "Lần chụp kiểm tra dự kiến 8/2026: tới 12/2026 chưa thấy kết quả công bố. "
                   "Quỹ đạo e ≈ 0,4, chu kỳ 2–3 năm, cỡ khí khổng lồ: a và bán kính ở đây là giá trị minh họa trong khoảng bài báo đưa ra."],
     },
     "Alpha Centauri B": {
@@ -92,16 +96,17 @@ SYSTEMS = {
     "K2-18": {
         "host": "K2-18",
         "notes": ["b: sub-Neptune 8,6–8,9 M⊕ trong vùng có thể sống. CH₄, CO₂ (JWST 2023) khá vững; DMS/DMDS 'dấu hiệu sự sống' "
-                  "(~3σ, 2025) bị nhiều phân tích độc lập bác là không đủ bằng chứng. Phổ: outputs/disputed/K218b_spectra.png."],
+                  "(~3σ, 2025) bị nhiều phân tích độc lập bác là không đủ bằng chứng; các phân tích lại năm 2026 (A&A, nhóm Hu/JPL, Galaxies) "
+                  "đều cho DMS chỉ mấp mé, phụ thuộc mô hình. Phổ: outputs/disputed/K218b_spectra.png."],
     },
     "TRAPPIST-1": {
         "host": "TRAPPIST-1",
         "notes": ["e, f (vùng có thể sống): JWST loại khí quyển giàu H₂ (e: 2025, f: 2026); khí quyển N₂ kiểu Trái Đất hay đá trần "
-                  "vẫn chưa phân biệt được. Chương trình JWST 15 transit của e: tới 11/2026 chưa công bố kết quả."],
+                  "vẫn chưa phân biệt được. Chương trình JWST 15 transit của e: tới 12/2026 chưa công bố kết quả."],
     },
     "LHS 1140": {
         "host": "LHS 1140",
-        "notes": ["b: siêu Trái Đất trong vùng có thể sống. JWST 2024 (Cadieux et al.) loại khí quyển H₂ dày, gợi ý tạm thời có N₂; chưa xác nhận."],
+        "notes": ["b: siêu Trái Đất trong vùng có thể sống. JWST 2024 (Cadieux et al.) loại khí quyển H₂ dày, gợi ý tạm thời có N₂; tới 12/2026 chưa có kết quả mới xác nhận."],
     },
     "GJ 1132": {
         "host": "GJ 1132",
@@ -120,11 +125,12 @@ SYSTEMS = {
     "Kepler-1625": {
         "host": "Kepler-1625",
         "notes": ["b: ứng viên vệ tinh cỡ Sao Hải Vương Kepler-1625 b-i (Teachey & Kipping 2018), đang tranh cãi (Heller & Hippke 2024). "
+                  "2/2026: preprint SORD (Zenodo, chưa bình duyệt) cho rằng tín hiệu do tối rìa sao + nhiễu tương quan. "
                   "Pipeline repo: outputs/Kepler1625_report.md, _moons.md."],
     },
     "Kepler-1708": {
         "host": "Kepler-1708",
-        "notes": ["b: ứng viên vệ tinh ~2,6 R⊕ Kepler-1708 b-i (Kipping et al. 2022), đang tranh cãi. Pipeline repo: outputs/Kepler1708_report.md, _moons.md."],
+        "notes": ["b: ứng viên vệ tinh ~2,6 R⊕ Kepler-1708 b-i (Kipping et al. 2022), đang tranh cãi; preprint SORD 2/2026 (chưa bình duyệt) cũng cho là nhiễu. Pipeline repo: outputs/Kepler1708_report.md, _moons.md."],
     },
 }
 

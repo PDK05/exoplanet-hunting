@@ -204,6 +204,7 @@ Phần lớn công sức thật sự nằm ở việc loại bỏ những trư�
 | σ (sigma) | Đơn vị độ tin cậy: 3σ = nhiễu tạo ra 1 lần trong ~740; 5σ = 1 lần trong ~3,5 triệu (chuẩn "phát hiện") |
 | Einstein ring | Vòng sáng khi nguồn sáng, vật làm thấu kính và người quan sát thẳng hàng; cơ sở của thấu kính hấp dẫn Mặt Trời |
 | Radial velocity (RV) | Vận tốc xuyên tâm: sao bị hành tinh kéo nên dao động tới lui; cách để đo khối lượng hành tinh |
+| Astrometry | Trắc vị: đo vị trí sao lắc qua lại do hành tinh kéo; cho khối lượng thật, nhạy với hành tinh quay xa (Gaia) |
 | Semi-amplitude K | Biên độ dao động vận tốc của sao do hành tinh gây ra (m/s) |
 | Metallicity [Fe/H] | Độ kim loại: hàm lượng nguyên tố nặng hơn He so với Mặt Trời, thang log |
 | Spectral type | Loại phổ của sao theo nhiệt độ: O B A F G K M (nóng → lạnh); Mặt Trời là G |
@@ -378,6 +379,8 @@ $$M_p \sin i = K \left(\frac{P}{2\pi G}\right)^{1/3} M_s^{2/3} \qquad (M_p \ll M
 - Độ lớn: Sao Mộc làm Mặt Trời dao động ~12.5 m/s, Trái Đất chỉ ~0.09 m/s. Vì thế hành tinh nhỏ rất khó đo khối lượng.
 
 **2. TTV (biến thiên thời điểm transit).** Trong hệ nhiều hành tinh, chúng kéo nhau làm transit đến sớm/muộn vài phút. Đo được bằng chính dữ liệu Kepler, nhưng chỉ áp dụng cho hệ nhiều hành tinh có quỹ đạo gần cộng hưởng.
+
+**Thêm: trắc vị (astrometry).** Thay vì đo vận tốc, đo trực tiếp **vị trí** của sao trên bầu trời: sao vẽ một hình elip nhỏ quanh tâm khối chung. Biên độ góc $\alpha \approx \dfrac{M_p}{M_s}\cdot\dfrac{a}{d}$ (α tính bằng giây cung khi a tính bằng AU, d bằng parsec). Khác RV ở 2 điểm: ra **khối lượng thật** (không chỉ Mp sin i), và **nhạy với hành tinh quay xa** (a lớn thì α lớn), trong khi RV nhạy với hành tinh quay gần. Nhưng cần đo liên tục nhiều năm. Vệ tinh **Gaia** (ESA) làm việc này cho cả tỷ ngôi sao; bản dữ liệu **DR4 (12/2026)** là đợt lớn đầu tiên công bố ứng viên hành tinh tìm bằng trắc vị, ví dụ dao động ~5,8 năm của Proxima Centauri ủng hộ ứng viên Proxima c (xem `khi-quyen-va-tuong-lai.md` mục 3.5).
 
 **3. Ước tính từ bán kính** (quan hệ khối lượng – bán kính, Chen & Kipping 2017), dạng $R = C \cdot M^S$:
 

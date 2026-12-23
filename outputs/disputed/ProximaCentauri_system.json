@@ -41,7 +41,7 @@
   }
  ],
  "notes": [
-  "? c (Damasso et al. 2020, chu kỳ ~5 năm): tín hiệu RV yếu, chu kỳ gần bằng thời gian quan sát, chưa được nhóm độc lập xác nhận."
+  "? c (Damasso et al. 2020, chu kỳ ~5 năm): tín hiệu RV yếu, chu kỳ gần bằng thời gian quan sát, chưa được nhóm độc lập xác nhận. 12/2026 (Kervella et al., Gaia DR4): trắc vị thấy sao dao động chu kỳ ~5,8 ± 2 năm, khối lượng ~5,2 ± 3,9 M⊕, không tương quan với bùng sáng: lần đầu có phương pháp độc lập ủng hộ, nhưng vẫn là ứng viên. Quỹ đạo vẽ ở đây vẫn theo Damasso 2020 (a 1,49 AU, Mp sin i ~7 M⊕)."
  ],
  "source": "NASA pscomppars + bài báo (bước 7)"
 }

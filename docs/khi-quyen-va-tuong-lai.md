@@ -6,7 +6,7 @@ Tài liệu đi theo 3 câu hỏi:
 2. Gần đây có hành tinh nào **"giống Trái Đất" được phát hiện qua phổ** không? Độ tin cậy thật sự là bao nhiêu, báo chí đưa tin ra sao, và những hệ nào từng bị tranh cãi hoặc bị bác bỏ (mục 3.5)?
 3. Tương lai: dùng **Mặt Trời làm thấu kính hấp dẫn** để chụp ảnh hành tinh, và **tàu buồm đẩy bằng laser** bay tới sao khác.
 
-Thông tin cập nhật tới **tháng 11/2026**. Mỗi khẳng định đều có link nguồn ở cuối mục tương ứng. Hình có 2 loại: **ảnh từ internet** (Wikimedia Commons, giấy phép tự do, thư mục `img/web/`) và **sơ đồ tự vẽ** (thư mục `img/gen/`, tạo bằng `img/make_illustrations.py`).
+Thông tin cập nhật tới **tháng 12/2026** (lần cập nhật 23/12/2026: Proxima c với Gaia DR4, K2-18b, Kepler-1625/1708, Alpha Cen A S1, TRAPPIST-1e, LHS 1140 b). Mỗi khẳng định đều có link nguồn ở cuối mục tương ứng. Hình có 2 loại: **ảnh từ internet** (Wikimedia Commons, giấy phép tự do, thư mục `img/web/`) và **sơ đồ tự vẽ** (thư mục `img/gen/`, tạo bằng `img/make_illustrations.py`).
 
 ## Mục lục
 
@@ -117,7 +117,7 @@ Kết quả chi tiết từng hệ nằm trong `outputs/<hệ>_atmosphere.md` v�
 
 ## 3. Có hành tinh "giống Trái Đất" nào được phát hiện qua phổ chưa?
 
-**Trả lời ngắn (11/2026): chưa.** Chưa có hành tinh đá cỡ Trái Đất nào được xác nhận có khí quyển giống Trái Đất, càng chưa có dấu hiệu sự sống được xác nhận. Có 3 trường hợp nổi bật thường bị gọi là "giống Trái Đất" hoặc "có dấu hiệu sự sống".
+**Trả lời ngắn (12/2026): chưa.** Chưa có hành tinh đá cỡ Trái Đất nào được xác nhận có khí quyển giống Trái Đất, càng chưa có dấu hiệu sự sống được xác nhận. Có 3 trường hợp nổi bật thường bị gọi là "giống Trái Đất" hoặc "có dấu hiệu sự sống".
 
 ### 3.1. K2-18b: câu chuyện ồn ào nhất
 
@@ -132,6 +132,7 @@ Kết quả chi tiết từng hệ nằm trong `outputs/<hệ>_atmosphere.md` v�
 | 8/2025 | Bài "K2-18b không đạt chuẩn bằng chứng về sự sống" (arXiv 2508.05961) | |
 | 6/2026 | Phân tích lại dữ liệu gần hồng ngoại (A&A) | CH₄ và CO₂ vững; DMS **chỉ ở mức mấp mé**; mô hình quang hóa cho thấy có thể sinh ra DMS **không cần sự sống** |
 | 2026 | Nhóm Renyu Hu (NASA JPL), thêm 4 lần quan sát JWST | DMS chỉ **mấp mé và phụ thuộc mô hình**. Một bài 2026 (arXiv 2605.16674) cho rằng K2-18b có thể chỉ là "mục tiêu đầu tiên" không điển hình, giống vai trò của 51 Pegasi b trong lịch sử tìm hành tinh |
+| 2026 | Phân tích lại bằng nhiều khung mô hình (*Galaxies*, MDPI) | DMS **không vững về thống kê** (Δ ln Z < 1); kết quả các khí phụ như DMS thay đổi theo cách chọn mô hình. Tới 12/2026 chưa có kết quả mới nào làm DMS mạnh lên |
 
 ![Phổ truyền qua K2-18b năm 2023 (JWST NIRISS + NIRSpec)](img/web/k2-18b_spectrum_2023.png)
 
@@ -152,7 +153,7 @@ Cỡ Trái Đất (~0,92 R⊕), trong vùng có thể sống của sao lùn M si
 
 - **9/2025** (Espinoza et al.; Glidden et al., 4 transit JWST NIRSpec): **loại** khí quyển giàu hydro nguyên thủy; khí quyển giàu CO₂ kiểu Sao Kim/Sao Hỏa **khó xảy ra**. Khí quyển giàu nitơ như Trái Đất **hoặc** đá trần đều vẫn khớp dữ liệu. Có gợi ý yếu về CH₄, nhưng dữ liệu bị **nhiễm bẩn mạnh bởi vết trên sao** (mục 1.4).
 - **12/2025** (arXiv 2512.07695): mô tả chương trình JWST thêm **15 transit** của TRAPPIST-1e, mỗi lần chọn lúc TRAPPIST-1b (hành tinh không khí quyển) transit sát ngay trước/sau, để đo trực tiếp nhiễu do vết trên sao rồi trừ đi mà **không phụ thuộc mô hình sao**. Mô phỏng cho thấy 15 transit đủ phát hiện khí quyển kiểu Trái Đất có CO₂ (Δln Z ≥ 5), *nếu* trừ được nhiễu sao.
-- **Cập nhật 11/2026:** tra cứu chưa thấy bài công bố kết quả 15 transit. Tức là tới nay **vẫn chưa biết TRAPPIST-1e có khí quyển hay không**.
+- **Cập nhật 12/2026:** tra cứu lại vẫn chưa thấy bài công bố kết quả 15 transit. Tức là tới nay **vẫn chưa biết TRAPPIST-1e có khí quyển hay không**.
 - Hành tinh láng giềng **TRAPPIST-1f** (cũng trong vùng có thể sống), **8/2026** (Lim, Doyon et al., arXiv 2608.17207, 5 transit JWST NIRISS): **không thấy** nhiễu do vết trên sao như ở các hành tinh phía trong; **loại** khí quyển giàu H₂/He có áp suất bề mặt > ~20 mbar (độ tin 95%). Khí quyển nặng (N₂, CO₂) chưa loại được, chưa kết luận được.
 
 ### 3.3. LHS 1140 b: "siêu Trái Đất" có thể có nitơ
@@ -160,6 +161,7 @@ Cỡ Trái Đất (~0,92 R⊕), trong vùng có thể sống của sao lùn M si
 ~1,7 R⊕, ~5,6 M⊕, trong vùng có thể sống, cách 48 năm ánh sáng.
 
 - **7/2024** (Cadieux et al.): JWST **loại** khí quyển dày giàu hydro (nên không phải mini-Neptune), có **gợi ý tạm thời** về khí quyển giàu N₂. Nhóm tác giả tự ghi rõ cần quan sát thêm để xác nhận; ước tính cần thêm 1 năm để khẳng định có khí quyển, 2–3 năm để thấy CO₂.
+- **Cập nhật 12/2026:** tra cứu chưa thấy kết quả JWST mới xác nhận hay bác bỏ khí quyển N₂.
 
 ![Minh họa LHS 1140 b](img/web/lhs1140b_atmosphere.png)
 
@@ -171,7 +173,7 @@ Cỡ Trái Đất (~0,92 R⊕), trong vùng có thể sống của sao lùn M si
 |---|---|---|---|
 | K2-18b | **Không** (sub-Neptune 8,6 M⊕) | CH₄ (và có thể CO₂) | DMS/DMDS "dấu hiệu sự sống" |
 | TRAPPIST-1e | Cỡ Trái Đất | Không có khí quyển H₂ dày; không giàu CO₂ | Gợi ý CH₄ (bị nhiễu sao) |
-| LHS 1140 b | Siêu Trái Đất, nhiều nước | Không có khí quyển H₂ dày | Gợi ý N₂ (tới 11/2026 chưa có xác nhận mới) |
+| LHS 1140 b | Siêu Trái Đất, nhiều nước | Không có khí quyển H₂ dày | Gợi ý N₂ (tới 12/2026 chưa có xác nhận mới) |
 | TRAPPIST-1f | Cỡ Trái Đất | Không có khí quyển H₂/He > ~20 mbar | Không có |
 
 ### 3.5. Các hệ khác từng (hoặc đang) bị tranh cãi
@@ -180,7 +182,7 @@ K2-18b không phải trường hợp đầu tiên. Lịch sử ngành có nhiề
 
 ![Dòng thời gian các tuyên bố bị tranh cãi](img/gen/disputed_timeline.png)
 
-*Tự vẽ. Mỗi dòng là một tuyên bố: chấm tròn = năm công bố, dấu X = năm bị bác, mũi tên = tới 11/2026 vẫn còn treo. Màu theo tình trạng hiện nay.*
+*Tự vẽ. Mỗi dòng là một tuyên bố: chấm tròn = năm công bố, dấu X = năm bị bác, mũi tên = tới 11/2026 vẫn còn treo (12/2026: chưa hệ nào đổi trạng thái; Proxima c có thêm bằng chứng nhưng vẫn là ứng viên). Màu theo tình trạng hiện nay.*
 
 **a) Hành tinh có tồn tại không? (tín hiệu vận tốc xuyên tâm hoặc ảnh giả)**
 
@@ -196,9 +198,9 @@ Phương pháp **vận tốc xuyên tâm** (RV) đo sao bị hành tinh kéo l�
 | **Alpha Centauri Bb** | 2012 (Dumusque et al., *Nature*): hành tinh cỡ Trái Đất quanh sao gần nhất giống Mặt Trời, chu kỳ 3,24 ngày | 2016 (Rajpaul et al.): tín hiệu sinh ra từ **lịch quan sát** (window function), dữ liệu nhiễu thuần cũng cho ra "hành tinh" tương tự | **Không tồn tại** |
 | **Kapteyn b** | 2014 (Anglada-Escudé et al.): siêu Trái Đất trong vùng có thể sống, sao rất già | 2015 (Robertson et al.) và 2021 (Bortle et al.): do **hoạt động của sao** | **Không tồn tại** |
 | **Sao Barnard b** (2018) | 2018 (Ribas et al., *Nature*): siêu Trái Đất lạnh, chu kỳ 233 ngày | 2021 (Lubin et al.): **hoạt động của sao** trùng với **alias 1 năm** | Bị bác. Nhưng **2024–2025** (González Hernández et al.; Basant et al., MAROON-X + ESPRESSO): xác nhận **4 hành tinh khác**, rất nhỏ (0,19–0,34 M⊕, chu kỳ 2,3–6,7 ngày, quá nóng để sống). Đây là một ví dụ tốt về cách khoa học tự sửa sai |
-| **Proxima Centauri c** | 2020 (Damasso et al.): hành tinh xa, chu kỳ ~5 năm | Tín hiệu RV yếu, chu kỳ dài gần bằng thời gian quan sát; chưa được nhóm độc lập xác nhận | **Ứng viên**. (Proxima b và d thì chắc chắn) |
+| **Proxima Centauri c** | 2020 (Damasso et al.): hành tinh xa, chu kỳ ~5 năm | Tín hiệu RV yếu, chu kỳ dài gần bằng thời gian quan sát; chưa được nhóm độc lập xác nhận. **12/2026** (Kervella et al., Gaia DR4 phát hành 2/12/2026): bằng **phương pháp độc lập** là trắc vị (astrometry), thấy sao dao động vị trí với chu kỳ **~5,8 ± 2 năm**, khối lượng **~5,2 ± 3,9 M⊕**; dao động không tương quan với bùng sáng của sao. Chuyên gia ngoài nhóm: "đáng khích lệ nhưng chưa chắc chắn"; cần kết hợp thêm trắc vị và RV chính xác. Số liệu theo tin tóm tắt, chưa đọc được bài gốc | **Ứng viên, mạnh hơn**: lần đầu có 2 phương pháp độc lập cùng chỉ ra. (Proxima b và d thì chắc chắn) |
 | **Fomalhaut b** | 2008 (Kalas et al.): một trong những **ảnh chụp trực tiếp** đầu tiên của hành tinh (HST) | 2020 (Gáspár & Rieke, *PNAS*): chấm sáng **nở to và mờ dần** qua các năm, nghĩa là đám bụi từ 2 vật thể đâm nhau | **Không phải hành tinh** |
-| **Alpha Centauri A "S1"** | 8/2025 (Sanghi, Beichman et al.): JWST MIRI thấy một **chấm sáng** có thể là hành tinh khí khổng lồ trong vùng có thể sống | Chỉ thấy **1 lần** (8/2024); 2 lần chụp lại (2/2025, 4/2025) **không thấy**. Nhóm tác giả giải thích là do hành tinh đã chạy khuất | **Ứng viên**. Lần chụp kiểm tra dự kiến 8/2026; tới 11/2026 chưa tìm thấy kết quả công bố |
+| **Alpha Centauri A "S1"** | 8/2025 (Sanghi, Beichman et al.): JWST MIRI thấy một **chấm sáng** có thể là hành tinh khí khổng lồ trong vùng có thể sống | Chỉ thấy **1 lần** (8/2024); 2 lần chụp lại (2/2025, 4/2025) **không thấy**. Nhóm tác giả giải thích là do hành tinh đã chạy khuất | **Ứng viên**. Lần chụp kiểm tra dự kiến 8/2026; tra cứu lại 12/2026 vẫn chưa thấy kết quả công bố |
 
 ![Fomalhaut b: hành tinh hay đám bụi](img/gen/disputed_fomalhaut.png)
 
@@ -221,8 +223,8 @@ Phương pháp **vận tốc xuyên tâm** (RV) đo sao bị hành tinh kéo l�
 
 | Hệ | Tuyên bố | Phản bác | Hiện nay |
 |---|---|---|---|
-| **Kepler-1625 b-i** | 2018 (Teachey & Kipping): vệ tinh cỡ Sao Hải Vương, từ dữ liệu Kepler + HST | 2019 (Kreidberg et al.): xử lý dữ liệu HST theo cách khác thì tín hiệu yếu đi nhiều. 2024 (Heller & Hippke, *Nature Astronomy*): bằng chứng chủ yếu đến từ dữ liệu HST và bị ảnh hưởng bởi **hoạt động của sao** | Đang tranh cãi |
-| **Kepler-1708 b-i** | 2022 (Kipping et al.): vệ tinh cỡ ~2,6 R⊕ | 2024 (Heller & Hippke): bằng chứng **yếu hơn nhiều** so với công bố. Kipping & Teachey phản hồi (arXiv 2401.10333) rằng cả 2 ứng viên "vẫn khả thi, cần quan sát thêm" | Đang tranh cãi |
+| **Kepler-1625 b-i** | 2018 (Teachey & Kipping): vệ tinh cỡ Sao Hải Vương, từ dữ liệu Kepler + HST | 2019 (Kreidberg et al.): xử lý dữ liệu HST theo cách khác thì tín hiệu yếu đi nhiều. 2024 (Heller & Hippke, *Nature Astronomy*): bằng chứng chủ yếu đến từ dữ liệu HST và bị ảnh hưởng bởi **hoạt động của sao**. 2/2026: một preprint trên Zenodo (một tác giả, phương pháp "SORD", **chưa qua bình duyệt**) cho rằng tín hiệu của cả Kepler-1625 b-i và 1708 b-i đến từ **tối rìa sao và nhiễu tương quan** | Đang tranh cãi. Mô phỏng cho sứ mệnh Earth 2.0 (A&A 4/2026): vệ tinh kiểu Kepler-1625 b-i quanh sao sáng **có thể phát hiện được** trong 4 năm hoạt động |
+| **Kepler-1708 b-i** | 2022 (Kipping et al.): vệ tinh cỡ ~2,6 R⊕ | 2024 (Heller & Hippke): bằng chứng **yếu hơn nhiều** so với công bố. Kipping & Teachey phản hồi (arXiv 2401.10333) rằng cả 2 ứng viên "vẫn khả thi, cần quan sát thêm". 2/2026: preprint SORD (xem dòng trên) | Đang tranh cãi. Theo mô phỏng Earth 2.0, vệ tinh kiểu Kepler-1708 b-i **nhiều khả năng vẫn không phát hiện được** |
 
 **Tự kiểm tra bằng pipeline của repo.** Đây là 2 hệ bị tranh cãi duy nhất trong danh sách có dữ liệu Kepler, nên đã chạy đủ 5 bước (báo cáo: `outputs/Kepler1625_report.md`, `outputs/Kepler1625_moons.md`, `outputs/Kepler1708_report.md`, `outputs/Kepler1708_moons.md`):
 
@@ -292,12 +294,18 @@ Nguồn mục 3.5:
 [Hu et al. 2024, 55 Cancri e (arXiv 2405.04744)](https://arxiv.org/abs/2405.04744) ·
 [Heller & Hippke 2024, Nature Astronomy](https://www.nature.com/articles/s41550-023-02148-w) ·
 [Kipping & Teachey, phản hồi (arXiv 2401.10333)](https://arxiv.org/abs/2401.10333) ·
-[Astrobiology.com: Giant doubts about giant exomoons](https://astrobiology.com/2024/02/06/giant-doubts-about-giant-exomoons/)
+[Astrobiology.com: Giant doubts about giant exomoons](https://astrobiology.com/2024/02/06/giant-doubts-about-giant-exomoons/) ·
+[Notebookcheck 12/2026: bằng chứng Gaia cho hành tinh thứ 3 quanh Proxima](https://www.notebookcheck.net/New-evidence-suggests-a-third-exoplanet-may-orbit-Proxima-Centauri.1470635.0.html) ·
+[Wisevoter 12/2026: Proxima c](https://wisevoter.com/world/2026/12/07/proxima-centauri-third-planet-evidence) ·
+[NASA Exoplanet Archive News 2026 (Gaia DR4)](https://exoplanetarchive.ipac.caltech.edu/docs/exonews_archive.html) ·
+[Preprint SORD về exomoon, 2/2026 (Zenodo)](https://zenodo.org/records/18489794) ·
+[Mô phỏng phát hiện exomoon với Earth 2.0 (A&A 2026)](https://www.aanda.org/articles/aa/full_html/2026/04/aa58332-25/aa58332-25.html)
 
 Nguồn mục 3:
 [Cambridge: Strongest hints yet of biological activity](https://www.cam.ac.uk/stories/strongest-hints-of-biological-activity) ·
 [Phys.org 4/2025](https://phys.org/news/2025-04-astronomers-strongest-life-planet.html) ·
 [Schmidt et al. 2025, AJ (arXiv 2501.18477)](https://arxiv.org/abs/2501.18477) ·
+[Phân tích K2-18 b bằng nhiều khung mô hình (Galaxies 2026)](https://mdpi.com/2075-4434/14/6/117) ·
 [Insufficient evidence for DMS and DMDS, A&A 2025](https://www.aanda.org/articles/aa/full_html/2025/08/aa55580-25/aa55580-25.html) ·
 [K2-18b Does Not Meet The Standards of Evidence For Life (arXiv 2508.05961)](https://arxiv.org/pdf/2508.05961) ·
 [The atmospheric composition of the sub-Neptune K2-18b, A&A 6/2026](https://www.aanda.org/articles/aa/full_html/2026/06/aa57718-25/aa57718-25.html) ·
