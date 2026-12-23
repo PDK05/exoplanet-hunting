@@ -417,7 +417,7 @@ function setupAIControls() {
     btn.disabled = true; sel.disabled = true;
     try {
       await window.AI.load(sel.value, (p, txt) => { status.textContent = `Đang tải mô hình: ${Math.round(p * 100)}%. ${txt.slice(0, 80)}`; });
-      status.innerHTML = `<b>AI đã bật</b> (${esc(window.AI.model)}). Hỏi tự do bằng tiếng Việt; lần sau mở web sẽ tự bật lại (mô hình đã lưu trong trình duyệt).`;
+      status.innerHTML = `<b>AI đã bật</b> (${esc(window.AI.model)}, lưu đệm ${esc(window.AI.backend)}). Hỏi tự do bằng tiếng Việt; lần sau mở web sẽ tự bật lại (mô hình đã lưu trong trình duyệt).`;
       btn.textContent = "AI đang bật";
       try { localStorage.setItem("ai-auto", sel.value); } catch (e) { /* bỏ qua */ }
       $("chat-input").placeholder = "Hỏi tự do: trong các HIP có sao nào có tín hiệu bị bác?";

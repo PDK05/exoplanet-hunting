@@ -27,11 +27,24 @@ async function load(choice, onProgress) {
     const m = MODELS[choice] || MODELS.light;
     const modelId = f16 ? m.f16 : m.f32;
     const webllm = await import(WEBLLM_URL);
-    state.engine = await webllm.CreateMLCEngine(modelId, {
-      initProgressCallback: (p) => onProgress && onProgress(p.progress ?? 0, p.text || ""),
-    });
-    state.model = modelId;
-    return state.engine;
+    // Cache API mặc định hay lỗi "Cache.add() encountered a network error" khi Hugging Face chuyển hướng tệp sang CDN (xet):
+    // dùng IndexedDB trước, lỗi thì thử OPFS rồi mới tới Cache API
+    const errors = [];
+    for (const backend of ["indexeddb", "opfs", "cache"]) {
+      try {
+        onProgress && onProgress(0, `Lưu đệm bằng ${backend}…`);
+        state.engine = await webllm.CreateMLCEngine(modelId, {
+          appConfig: { ...webllm.prebuiltAppConfig, cacheBackend: backend },
+          initProgressCallback: (p) => onProgress && onProgress(p.progress ?? 0, `[${backend}] ${p.text || ""}`),
+        });
+        state.model = modelId; state.backend = backend;
+        return state.engine;
+      } catch (e) {
+        errors.push(`${backend}: ${e.message}`);
+        if (!/cache|network|quota|storage|indexeddb|opfs|fetch|failed/i.test(e.message)) break;  // lỗi không phải do lưu đệm / mạng: dừng
+      }
+    }
+    throw new Error(errors.join(" | ") + " (thử: kiểm tra mạng có chặn huggingface.co / raw.githubusercontent.com, còn trống ≥ 2 GB ổ đĩa, tắt chế độ ẩn danh)");
   } finally {
     state.loading = false;
   }
@@ -62,6 +75,7 @@ window.AI = {
   get ready() { return !!state.engine; },
   get loading() { return state.loading; },
   get model() { return state.model; },
+  get backend() { return state.backend; },
   supported: !!navigator.gpu,
 };
 window.dispatchEvent(new Event("ai-module-ready"));
