@@ -29,6 +29,8 @@ Báo cáo đầy đủ: `outputs/<hệ>_report.md` và `outputs/<hệ>_moons.md`
 | 6 | `scripts/06_disputed_spectra.py` | Hành tinh **bị tranh cãi** (không cần dữ liệu Kepler): tải phổ JWST/HST/Spitzer đã công bố qua TAP, phép thử "đường phẳng" χ², so các nhóm/pipeline với nhau, biên độ dự kiến cho khí quyển H/He, hơi nước, CO₂ | `outputs/disputed/<hành tinh>_spectra.png`, `_coverage.png` (mọi phổ JWST/HST đã công bố), `disputed_spectra_summary.png`, `disputed_spectra.md`, `data/csv/disputed/` |
 | 7 | `scripts/07_disputed_systems.py` | Sơ đồ 15 hệ bị tranh cãi (Gliese 581, Kapteyn, Barnard, Proxima, α Cen A/B, Fomalhaut, K2-18, TRAPPIST-1, LHS 1140, GJ 1132, GJ 486, 55 Cnc, Kepler-1625, Kepler-1708): hành tinh xác nhận từ NASA + hành tinh **bị bác (✗)** và **ứng viên (?)** từ bài đã công bố, vẽ bằng hàm của bước 3 | `outputs/disputed/<hệ>_diagram.png`, `_system.json`, `disputed_systems.md` |
 | 8 | `scripts/08_sky_web.py` | **Bản đồ loại trừ** (web): lọc mọi thiên thể đã khảo sát theo tiêu chí "hành tinh đá trong vùng có thể sống quanh sao song sinh Mặt Trời" (NASA, Kepler KOI, TESS TOI, Gaia DR3/DR4 ứng viên và ~9 triệu sao không đơn, Breakthrough Listen), ghi lý do không đạt cho từng thiên thể. Kết quả: 0 đạt | `web/data/*.json`, `web/data/nss/` (bộ nhớ đệm `data/web_cache/`) |
+| 9 | `scripts/09_daily_scan.py` | Quét hằng ngày (GitHub Actions): hành tinh NASA mới, TOI mới / đổi phân loại, bài arXiv nhắc tới thiên thể trên bản đồ, yêu cầu quét từ issue "[Yêu cầu quét]" | `web/data/updates.json` |
+| 10 | `scripts/10_news_digest.py` | Bản tin tiếng Việt (tóm tắt bằng GitHub Models, miễn phí; dự phòng dạng liệt kê), nội dung Pull Request hằng ngày | `web/data/news.json` |
 
 Hệ số tối rìa của sao lấy riêng cho từng sao từ bảng KOI DR25 (Claret, theo Teff, logg, [Fe/H]). Báo cáo `outputs/<hệ>_report.md` có mục **Hình ảnh** chèn mọi ảnh của hệ.
 
@@ -61,6 +63,8 @@ Tên hệ nhận dạng tên sao hoặc mã KIC (vd. `"KIC 11904151"`). Chỉ d�
 `03_diagram.py` vẽ vị trí hành tinh theo ngày chạy, nên chạy lại sẽ ra sơ đồ khác ảnh đang có trong `outputs/` (vẽ ngày 26/10/2026).
 
 ## Web: bản đồ loại trừ
+
+Có 2 tab: **Quan sát** (bản đồ) và **Tin tức** (bản tin hằng ngày, trợ lý "Hỏi tình hình" không dùng AI). Bản tin được GitHub Actions tạo lúc 07:00 hằng ngày và chỉ lên web sau khi chủ repo duyệt Pull Request; trợ lý soạn được issue "[Yêu cầu quét]" cho một thiên thể hoặc vùng trời. Chi tiết: `docs/cap-nhat-hang-ngay.md`.
 
 `web/` là trang tĩnh (giao diện theo [Telescope-Calculator](https://github.com/PDK05/Telescope-Calculator)) vẽ bầu trời nhìn từ Hà Nội, tâm là thiên đỉnh, quay mặt về hướng Bắc (Bắc ở dưới, Đông bên phải). Kéo để xoay, cuộn để phóng to tới cỡ giây cung, bấm vào một điểm để xem đủ thông tin và lý do không đạt, tìm theo tên (Kepler-452, KOI-7711.01, TOI-700, TIC…, HIP…, tên sao sáng). Đổi được thời gian, vị trí quan sát, bật tắt từng lớp dữ liệu. Sao không đơn của Gaia hiện dạng mật độ khi nhìn rộng, và từng sao khi thị trường dưới 10°. Đường dẫn nhận thông số, vd. `#q=Kepler-452&fov=3` hoặc `#t=2026-12-24T04:00&az=90&alt=30`.
 

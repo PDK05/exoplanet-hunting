@@ -1,0 +1,67 @@
+# Quét hằng ngày: dữ liệu NASA/TOI mới, bài arXiv, yêu cầu quét từ issue → bản tin tiếng Việt → Pull Request để chủ repo duyệt.
+# Không phụ thuộc gói AI trả phí: tóm tắt bằng GitHub Models (miễn phí, GITHUB_TOKEN); lỗi AI thì vẫn ra bản tin dạng liệt kê.
+# Cần bật một lần: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+name: Quét hằng ngày
+
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 00:00 UTC = 07:00 giờ Hà Nội
+  workflow_dispatch:        # chạy tay từ tab Actions
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+  models: read
+
+concurrency:
+  group: daily-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài thư viện
+        run: pip install pandas numpy requests
+
+      - name: Lấy yêu cầu quét đang mở (issue có tiêu đề "[Yêu cầu quét]")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --state open --search '"[Yêu cầu quét]" in:title' --json number,title,body --limit 20 > "$RUNNER_TEMP/requests.json"
+          echo "Số yêu cầu: $(python -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" "$RUNNER_TEMP/requests.json")"
+
+      - name: Quét dữ liệu và arXiv (bước 9)
+        run: python scripts/09_daily_scan.py --days 2 --requests "$RUNNER_TEMP/requests.json"
+
+      - name: Viết bản tin (bước 10, GitHub Models)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NEWS_MODEL: ${{ vars.NEWS_MODEL }}
+          PR_BODY_PATH: ${{ runner.temp }}/pr_body.md
+        run: python scripts/10_news_digest.py
+
+      - name: Ngày hôm nay
+        id: today
+        run: echo "date=$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Mở / cập nhật Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/daily-scan
+          delete-branch: true
+          add-paths: |
+            web/data/updates.json
+            web/data/news.json
+          commit-message: "data: daily scan ${{ steps.today.outputs.date }}"
+          title: "Cập nhật hằng ngày ${{ steps.today.outputs.date }}"
+          body-path: ${{ runner.temp }}/pr_body.md
+          labels: cap-nhat-hang-ngay

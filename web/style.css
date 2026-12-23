@@ -10,8 +10,35 @@ body {
   background: #111;
   color: #eee;
   min-height: 100vh;
-  padding: 16px;
+  padding: 0 16px 16px;
 }
+
+/* THANH ĐẦU TRANG + TAB */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 46px;
+  border-bottom: 1px solid #333;
+  margin-bottom: 10px;
+}
+.brand { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; }
+.tabs { display: flex; gap: 4px; height: 100%; }
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #aaa;
+  font-size: 14px;
+  padding: 0 14px;
+  height: 100%;
+}
+.tab:hover { background: #1e2230; color: #eee; border-color: transparent; }
+.tab.active { color: #fff; border-bottom-color: #7dff8a; }
+.badge { background: #ff7df0; color: #111; border-radius: 9px; font-size: 11px; padding: 0 6px; margin-left: 4px; font-weight: 700; }
+.badge:empty { display: none; }
+.header-note { margin-left: auto; color: #888; font-size: 12px; }
+[hidden] { display: none !important; }
 
 .app-container {
   display: flex;
@@ -20,9 +47,36 @@ body {
   background: #181818;
   padding: 16px;
   width: 100%;
-  height: calc(100vh - 32px);
+  height: calc(100vh - 72px);
   min-height: 560px;
 }
+
+/* TAB TIN TỨC */
+.news-main { flex: 1; min-width: 0; overflow-y: auto; padding-right: 8px; }
+.news-toolbar { display: flex; align-items: baseline; gap: 12px; }
+.news-main h2 { font-size: 17px; margin: 4px 0 10px; }
+.news-main .section-title { margin-top: 22px; padding-top: 10px; border-top: 1px solid #333; }
+.news-day { border: 1px solid #333; padding: 10px 12px; margin-bottom: 12px; background: #1b1b1b; }
+.news-day .date { color: #ffe14d; font-weight: 600; }
+.news-day .headline { margin: 4px 0 8px; }
+.news-item { padding: 6px 0; border-top: 1px solid #262626; font-size: 13px; line-height: 1.5; }
+.news-item b { color: #e8ecf5; }
+.obj-link { color: #7dff8a; cursor: pointer; text-decoration: underline dotted; margin-right: 6px; }
+.news-main a, .chat-log a { color: #8ab4ff; }
+.upd-row { font-size: 13px; padding: 3px 0; }
+.paper { font-size: 13px; padding: 6px 0; border-top: 1px solid #262626; }
+
+/* CHAT */
+.chat-panel { width: 400px; }
+.chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; min-height: 200px; }
+.msg { padding: 7px 10px; max-width: 92%; }
+.msg.user { align-self: flex-end; background: #2a3550; }
+.msg.bot { align-self: flex-start; background: #222; border-left: 3px solid #7dff8a; }
+.msg ul { padding-left: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips button { font-size: 12px; padding: 3px 8px; }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input { flex: 1; background: #222; color: #fff; border: 1px solid #555; padding: 6px 8px; font-size: 13px; }
 
 /* CỘT TRÁI */
 .left-panel {
@@ -271,7 +325,9 @@ button:hover { background: #343c52; border-color: #6a7aa0; }
 .small { font-size: 12px; line-height: 1.5; }
 
 @media (max-width: 900px) {
-  body { padding: 8px; }
+  body { padding: 0 8px 8px; }
+  .chat-panel { width: 100%; }
+  .header-note { display: none; }
   .app-container { flex-direction: column; height: auto; }
   .sky-wrapper { height: 70vh; flex: none; }
   .right-panel { width: 100%; }

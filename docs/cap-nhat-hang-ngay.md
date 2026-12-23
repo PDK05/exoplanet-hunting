@@ -1,0 +1,62 @@
+# Cập nhật hằng ngày: quét dữ liệu, bản tin, yêu cầu quét
+
+Web (`web/`, https://pdk05.github.io/exoplanet-hunting/) có 2 tab: **Quan sát** (bản đồ loại trừ) và **Tin tức** (bản tin hằng ngày + trợ lý "Hỏi tình hình"). Phần cập nhật chạy hoàn toàn trên GitHub, không cần gói AI trả phí.
+
+## Luồng làm việc
+
+```
+07:00 hằng ngày (GitHub Actions, .github/workflows/daily-scan.yml)
+  ├─ lấy issue đang mở có tiêu đề "[Yêu cầu quét]"
+  ├─ scripts/09_daily_scan.py   NASA (hành tinh mới, TOI mới / đổi phân loại), arXiv astro-ph.EP, yêu cầu quét
+  │                             → web/data/updates.json
+  ├─ scripts/10_news_digest.py  tóm tắt tiếng Việt bằng GitHub Models (miễn phí); lỗi thì bản tin dạng liệt kê
+  │                             → web/data/news.json
+  └─ mở / cập nhật Pull Request "Cập nhật hằng ngày YYYY-MM-DD"
+        ↓ chủ repo duyệt và merge (merge cũng đóng các issue yêu cầu quét đã xử lý)
+  .github/workflows/pages.yml  chép web/ lên nhánh gh-pages (giữ nguyên ô sao không đơn data/nss/)
+```
+
+## Trợ lý "Hỏi tình hình"
+
+Chạy ngay trong trình duyệt, **không gọi AI**: trả lời theo quy tắc từ dữ liệu web và bản tin.
+
+| Hỏi | Trả lời |
+|---|---|
+| "hôm nay có gì mới?" | Bản tin mới nhất + số hành tinh / TOI / bài báo mới |
+| "tình hình Kepler-452" (tên hệ, hành tinh, KOI-…, TOI-…, HIP …) | Lớp dữ liệu, lý do không đạt tiêu chí, tin mới liên quan, nút xem trên bản đồ |
+| "vùng đang xem có gì?" | Đếm vật thể theo lớp trong vùng đang xem ở tab Quan sát, vật thể đáng chú ý, tin liên quan |
+| "tìm thêm tin vùng này", "bổ sung dữ liệu Kepler-186" | Soạn sẵn GitHub Issue "[Yêu cầu quét]" (người dùng bấm gửi, cần tài khoản GitHub) |
+| "sao giống Mặt Trời chưa ai theo dõi", "có hành tinh nào đạt chuẩn chưa?" | Từ lớp "chưa được theo dõi" và kết quả lọc |
+
+## Yêu cầu quét
+
+Issue do trợ lý soạn có một khối máy đọc:
+
+````
+```yeu-cau-quet
+{"kind": "object", "name": "Kepler-186"}
+```
+````
+hoặc `{"kind": "region", "ra": 346.62, "dec": -5.04, "radius_deg": 1.5}` (bán kính tối đa 5°).
+
+An toàn: script **chỉ đọc khối JSON này**, không đưa chữ tự do của issue cho AI. Vùng trời được truy vấn NASA bằng số (ô RA/Dec, tính khoảng cách góc trong Python); tên thiên thể chỉ dùng để tìm trên arXiv và trong dữ liệu web. Yêu cầu sai định dạng bị bỏ qua. Tối đa 10 yêu cầu mỗi ngày.
+
+## AI tóm tắt
+
+- GitHub Models qua `https://models.github.ai/inference/chat/completions`, token `GITHUB_TOKEN` của Actions với quyền `models: read`. Miễn phí, có giới hạn tốc độ.
+- Mô hình tự chọn trong danh mục hiện có; muốn cố định thì đặt biến repo `NEWS_MODEL` (Settings → Secrets and variables → Actions → Variables).
+- AI chỉ được tóm tắt dữ liệu đưa vào; mục nào có link nguồn không nằm trong dữ liệu gốc bị bỏ. Vẫn cần người duyệt: kiểm tra số liệu, câu phóng đại, link.
+
+## Cài đặt một lần
+
+1. Settings → Actions → General → Workflow permissions: bật **"Allow GitHub Actions to create and approve pull requests"** (để workflow mở được Pull Request).
+2. Chạy thử: tab Actions → "Quét hằng ngày" → Run workflow.
+
+## Chạy ở máy cá nhân
+
+```bash
+.venv/Scripts/python scripts/09_daily_scan.py --days 7
+.venv/Scripts/python scripts/10_news_digest.py          # không có GITHUB_TOKEN thì ra bản tin dạng liệt kê
+```
+
+Dữ liệu chính (bước 8) không dựng lại hằng ngày: lần quét chỉ thêm lớp "Mới cập nhật" trên bản đồ. Thỉnh thoảng chạy lại `scripts/08_sky_web.py` rồi `scripts/deploy_pages.py` ở máy cá nhân để lọc các thiên thể mới theo tiêu chí và cập nhật ô sao không đơn.

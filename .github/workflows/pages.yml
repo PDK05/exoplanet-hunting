@@ -1,0 +1,42 @@
+# Cập nhật GitHub Pages (nhánh gh-pages) mỗi khi web/ trên main thay đổi, vd. sau khi merge Pull Request "Cập nhật hằng ngày".
+# Giữ nguyên web/data/nss/ (ô sao không đơn Gaia ~50 MB, chỉ nằm trên gh-pages; dựng lại bằng scripts/08_sky_web.py rồi
+# scripts/deploy_pages.py ở máy cá nhân).
+name: Cập nhật GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Chép web/ sang gh-pages (giữ data/nss)
+        run: |
+          rsync -a --delete --exclude '.git' --exclude 'data/nss/' --exclude '.nojekyll' main/web/ site/
+          touch site/.nojekyll
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Không có thay đổi"; exit 0; fi
+          git commit -m "Deploy web/ from ${GITHUB_SHA::7}"
+          git push

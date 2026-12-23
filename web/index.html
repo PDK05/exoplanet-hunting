@@ -7,7 +7,42 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-container">
+  <header class="site-header">
+    <span class="brand">Bản đồ loại trừ</span>
+    <nav class="tabs">
+      <button class="tab active" data-tab="sky">Quan sát</button>
+      <button class="tab" data-tab="news">Tin tức <span id="news-badge" class="badge"></span></button>
+    </nav>
+    <span class="header-note" id="header-note"></span>
+  </header>
+
+  <!-- TAB TIN TỨC -->
+  <div class="app-container news-view" id="view-news" hidden>
+    <div class="news-main">
+      <div class="news-toolbar">
+        <h2>Bản tin hằng ngày</h2>
+        <span class="muted small" id="news-meta"></span>
+      </div>
+      <div id="news-list"></div>
+      <h2 class="section-title">Dữ liệu mới từ lần quét gần nhất</h2>
+      <div id="updates-list"></div>
+      <h2 class="section-title">Bài báo arXiv nhắc tới thiên thể trên bản đồ (30 lần quét gần nhất)</h2>
+      <div id="papers-list"></div>
+    </div>
+    <div class="right-panel chat-panel">
+      <div class="group-header">Hỏi tình hình</div>
+      <div id="chat-log" class="chat-log"></div>
+      <div class="chips" id="chat-chips"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Hỏi: hôm nay có gì mới? tình hình TRAPPIST-1? vùng đang xem có gì?" autocomplete="off">
+        <button type="submit">Gửi</button>
+      </form>
+      <div class="muted small">Trợ lý trả lời từ dữ liệu của web và bản tin hằng ngày (không gọi AI, không cần mạng ngoài).</div>
+    </div>
+  </div>
+
+  <!-- TAB QUAN SÁT -->
+  <div class="app-container" id="view-sky">
     <!-- CỘT TRÁI: BẦU TRỜI -->
     <div class="left-panel">
       <div class="top-bar">
@@ -112,5 +147,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="news.js"></script>
 </body>
 </html>

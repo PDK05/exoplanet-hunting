@@ -33,6 +33,7 @@ const LAYERS = [
   { id: "untracked_sun", label: "Sao giống Mặt Trời CHƯA được theo dõi (≤ 50 pc)", color: "#7dff8a", size: 5, on: true },
   { id: "seti", label: "Hoài nghi SETI (Breakthrough Listen)", color: "#33e0ff", ring: true, size: 5, on: true },
   { id: "refuted", label: "Hành tinh từng công bố rồi bị bác / còn treo", color: "#ffffff", cross: true, size: 6, on: true },
+  { id: "updates", label: "Mới cập nhật (quét hằng ngày: hành tinh, TOI mới / đổi phân loại)", color: "#ff7df0", size: 7, on: true },
 ];
 const LAYER = Object.fromEntries(LAYERS.map((l) => [l.id, l]));
 const DISPLAY = [
@@ -72,9 +73,17 @@ async function loadJSON(name) {
 function col(src, name) { return data[src].cols.indexOf(name); }
 
 async function loadAll() {
-  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta"];
+  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta", "updates", "news"];
   const res = await Promise.all(names.map((n) => loadJSON(n + ".json").catch(() => null)));
   names.forEach((n, i) => { data[n] = res[i]; });
+  // lớp "Mới cập nhật" dựng từ lần quét gần nhất (scripts/09_daily_scan.py)
+  const L = data.updates && data.updates.latest, urows = [];
+  if (L) {
+    L.new_planets.forEach((p) => urows.push([p.name, p.ra, p.dec, "Hành tinh mới (NASA)", `quanh ${p.host}; ${p.method}${p.year ? ", " + p.year : ""}; R = ${p.rade ?? "?"} R⊕, P = ${p.period_d ?? "?"} ngày`, `https://exoplanetarchive.ipac.caltech.edu/overview/${encodeURIComponent(p.host)}`]));
+    L.toi_new.forEach((t) => urows.push([t.name, t.ra, t.dec, "TOI mới", `TIC ${t.tic}; R = ${t.rade ?? "?"} R⊕, P = ${t.period_d ?? "?"} ngày`, `https://exofop.ipac.caltech.edu/tess/target.php?id=${t.tic}`]));
+    L.toi_changed.forEach((t) => urows.push([t.name, t.ra, t.dec, "TOI đổi phân loại", t.note, `https://exofop.ipac.caltech.edu/tess/target.php?id=${t.tic}`]));
+  }
+  data.upd = { cols: ["name", "ra", "dec", "kind", "text", "url"], rows: urows };
   sky = data.sky;
   sky.starV = pack(sky.stars.map((s, i) => [s[0], s[1], i]));
   const buckets = Object.fromEntries(LAYERS.map((l) => [l.id, []]));
@@ -88,6 +97,7 @@ async function loadAll() {
   data.refuted.rows.forEach((r, i) => add("refuted", "refuted", r, i));
   if (data.untracked) data.untracked.rows.forEach((r, i) => add(r[col("untracked", "sunlike")] ? "untracked_sun"
     : r[col("untracked", "flaws")] ? "untracked_faint" : "untracked", "untracked", r, i));
+  data.upd.rows.forEach((r, i) => add("updates", "upd", r, i));
   for (const l of LAYERS) if (l.id !== "nss") { objs[l.id] = pack(buckets[l.id]); l.count = objs[l.id].n; }
   // sao không đơn
   try {
@@ -487,6 +497,17 @@ function nameOf(ref) {
   return row[0];
 }
 
+/** Mọi tên của một vật thể (để khớp với bản tin / bài báo) */
+function namesForRef(ref) {
+  if (ref.src === "star") { const s = sky.stars[ref.i]; return [s[5], s[6], `HIP ${s[4]}`].filter(Boolean); }
+  if (ref.src === "nss") return [];
+  const row = data[ref.src].rows[ref.i];
+  if (ref.src === "nasa") return [row[0], ...row[row.length - 1].map((p) => p[0])];
+  if (ref.src === "koi") return [row[0], row[2], "KOI-" + row[0].slice(1).split(".")[0].replace(/^0+/, "")].filter(Boolean);
+  if (ref.src === "toi") return [row[0], row[0].split(".")[0]];
+  return [nameOf(ref)];
+}
+
 function radecOf(ref) {
   if (ref.src === "star") { const s = sky.stars[ref.i]; return { ra: s[0], dec: s[1] }; }
   if (ref.src === "nss") { const t = nssTiles.get(ref.key); return { ra: t.radec[2 * ref.n], dec: t.radec[2 * ref.n + 1] }; }
@@ -623,6 +644,11 @@ function showInfo(ref) {
         `<div class="muted small">Chỉ kiểm tra các danh sách công khai trên; sao vẫn có thể đã được một chương trình khác (CORALIE, SOPHIE, HARPS-N, ESPRESSO, CARMENES…) quan sát. Mọi sao đều đã được TESS chụp ở chế độ toàn trường, nhưng không đủ nhạy với một Trái Đất.</div>` +
         `<div class="links">${g("hip") ? link(`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=${encodeURIComponent(g("hip"))}`, "SIMBAD") : ""}` +
         `${link(`https://vizier.cds.unistra.fr/viz-bin/VizieR-S?Gaia%20DR3%20${g("source_id")}`, "VizieR Gaia DR3")}${coordLinks(ra, dec).join("")}</div>`;
+    } else if (src === "upd") {
+      html = `<h3>${esc(g("name"))}</h3><div class="sub">${esc(g("kind"))} · lần quét ${esc(data.updates.latest.date)}</div>` +
+        `<div class="why ok">${esc(g("text"))}</div>` + tr(pos) +
+        `<div class="muted small">Chưa nằm trong dữ liệu chính của web; sẽ được lọc theo tiêu chí ở lần dựng lại bước 8.</div>` +
+        `<div class="links">${link(g("url"), "Nguồn")}${coordLinks(ra, dec).join("")}</div>`;
     } else if (src === "refuted") {
       html = `<h3>${esc(g("name"))}</h3><div class="sub">${g("status") === "refuted" ? "Hành tinh từng công bố rồi BỊ BÁC" : "Ứng viên còn đang treo"} · hệ ${esc(g("system"))}</div>` +
         tr([["Chu kỳ (đã công bố)", g("period_d") && `${nf(g("period_d"), 2)} ngày`], ["Bán trục lớn", g("a_au") && `${nf(g("a_au"), 3)} AU`],
@@ -632,6 +658,7 @@ function showInfo(ref) {
     }
     html += crossRefs(ra, dec, ref);
   }
+  if (typeof newsSection === "function") html += newsSection(namesForRef(ref));
   $("info").innerHTML = html;
   $("info").querySelectorAll(".xref").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); select({ src: a.dataset.src, i: +a.dataset.i }, false); }));
   state.dirty = true;
@@ -822,6 +849,7 @@ function loop(now) {
   sky.conLinesV = sky.con_lines.map((seg) => { const a = []; for (const [ra, dec] of seg) a.push(...unit(ra, dec)); return a; });
   sky.milkyWayV = sky.milky_way.map(([lv, pts]) => { const a = []; for (const [ra, dec] of pts) a.push(...unit(ra, dec)); return [lv, a]; });
   buildPanels();
+  if (typeof initNews === "function") initNews();
   applyHash();
   $("loading").style.display = "none";
   state.dirty = true;

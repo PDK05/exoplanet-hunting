@@ -1,0 +1,202 @@
+"use strict";
+/* Tab Tin tức + trợ lý "Hỏi tình hình". Dùng chung biến của app.js (data, objs, searchIndex, select, state…).
+   Trợ lý KHÔNG gọi AI: trả lời bằng quy tắc từ dữ liệu web và bản tin hằng ngày (web/data/news.json, updates.json). */
+
+const normName = (s) => String(s || "").toLowerCase().replace(/[\s\-_.]/g, "");
+const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+
+// ------------------------------------------------------------------ chuyển tab
+function switchTab(tab) {
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  $("view-sky").hidden = tab !== "sky";
+  $("view-news").hidden = tab !== "news";
+  if (tab === "sky") { resize(); state.dirty = true; }
+  history.replaceState(null, "", tab === "news" ? "#tab=news" : location.pathname);
+}
+
+function gotoObject(name) {
+  const key = normName(name);
+  const e = searchIndex.find((x) => normName(x[1]) === key) || searchIndex.find((x) => x[0] === key.replace(/[.]/g, ""));
+  switchTab("sky");
+  if (e) select(e[2]); else { $("search").value = name; runSearch(name); }
+}
+
+const objLinks = (names) => (names || []).map((n) => `<span class="obj-link" data-obj="${esc(n)}">${esc(n)}</span>`).join("");
+function bindObjLinks(root) { root.querySelectorAll(".obj-link").forEach((a) => a.addEventListener("click", () => gotoObject(a.dataset.obj))); }
+
+// ------------------------------------------------------------------ tin theo vật thể (khung thông tin)
+function newsFor(names) {
+  const keys = new Set(names.filter(Boolean).map(normName));
+  const hit = (objs) => (objs || []).some((o) => keys.has(normName(o)));
+  const out = [];
+  for (const day of (data.news && data.news.items) || []) for (const it of day.items || []) if (hit(it.objects)) out.push({ date: day.date, title: it.title, summary: it.summary, url: it.url });
+  const seen = new Set(out.map((o) => o.url));
+  for (const scan of (data.updates && data.updates.history) || []) for (const p of scan.papers || [])
+    if (hit(p.objects) && !seen.has(p.url)) { seen.add(p.url); out.push({ date: p.date, title: "Bài báo arXiv", summary: p.title, url: p.url }); }
+  return out.sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+function newsSection(names) {
+  const list = newsFor(names);
+  if (!list.length) return "";
+  return `<div class="sub" style="margin-top:8px">Tin tức và bài báo mới (${list.length}):</div><ul>` +
+    list.slice(0, 8).map((n) => `<li><span class="muted">${esc(n.date)}</span> ${esc(n.summary)} ${link(n.url, "nguồn")}</li>`).join("") + "</ul>";
+}
+
+// ------------------------------------------------------------------ tab Tin tức
+function renderNews() {
+  const days = ((data.news && data.news.items) || []).slice().reverse();
+  $("news-meta").textContent = days.length ? `${days.length} ngày · mới nhất ${days[0].date}` : "chưa có bản tin";
+  $("news-list").innerHTML = days.length ? days.map((d) =>
+    `<div class="news-day"><div class="date">${esc(d.date)}</div><div class="headline">${esc(d.headline)}</div>` +
+    (d.items || []).map((it) => `<div class="news-item"><b>${esc(it.title)}</b> ${esc(it.summary)}<br>${objLinks(it.objects)} ${it.url ? link(it.url, "nguồn") : ""}</div>`).join("") +
+    `<div class="muted small">${d.model ? `Tóm tắt bằng AI (${esc(d.model)}, GitHub Models), đã qua duyệt Pull Request.` : "Bản tin dạng liệt kê (không dùng AI)."}</div></div>`).join("")
+    : `<p class="muted">Chưa có bản tin. Bản tin được tạo hằng ngày bởi GitHub Actions (scripts/09_daily_scan.py, 10_news_digest.py) và lên web sau khi chủ repo duyệt.</p>`;
+  const L = data.updates && data.updates.latest;
+  if (L) {
+    const rows = [...L.new_planets.map((p) => [p.name, `hành tinh mới quanh ${p.host} (${p.method})`]),
+                  ...L.toi_changed.map((t) => [t.name, `đổi phân loại: ${t.note}`]), ...L.toi_new.map((t) => [t.name, "TOI mới"])];
+    $("updates-list").innerHTML = `<div class="muted small">Quét lúc ${esc(L.scanned_at)} · NASA ${L.counts.nasa_planets.toLocaleString("vi-VN")} hành tinh, ${L.counts.toi.toLocaleString("vi-VN")} TOI</div>` +
+      (rows.length ? rows.map(([n, t]) => `<div class="upd-row">${objLinks([n])} ${esc(t)}</div>`).join("") : `<p class="muted">Không có hành tinh hay TOI mới so với dữ liệu web.</p>`) +
+      ((L.requests || []).length ? `<h3 style="margin-top:12px;font-size:15px">Theo yêu cầu quét</h3>` + L.requests.map((q) =>
+        `<div class="news-day"><b>${link(`https://github.com/${REPO_SLUG}/issues/${q.issue}`, "#" + q.issue)} ${esc(q.target)}</b>` +
+        `${q.kind === "object" && !q.found ? ' <span class="muted">(không có trong dữ liệu web, chỉ tìm arXiv)</span>' : ""}<br>` +
+        `<span class="muted small">${(q.planets || []).length} hành tinh NASA, ${(q.tois || []).length} TOI, ${q.papers.length} bài arXiv</span><br>` +
+        objLinks((q.planets || []).map((p) => p.pl_name).slice(0, 12)) + objLinks((q.tois || []).map((t) => t.name).slice(0, 8)) +
+        q.papers.slice(0, 6).map((p) => `<div class="paper"><span class="muted">${esc(p.date)}</span> ${link(p.url, p.title)}</div>`).join("") + `</div>`).join("") : "");
+    const seen = new Set(), papers = [];
+    for (const s of data.updates.history.slice().reverse()) for (const p of s.papers) if (!seen.has(p.id)) { seen.add(p.id); papers.push(p); }
+    $("papers-list").innerHTML = papers.length ? papers.map((p) => `<div class="paper"><span class="muted">${esc(p.date)}</span> ${link(p.url, p.title)}<br>` +
+      `<span class="muted small">${esc(p.authors.join(", "))}</span><br>${objLinks(p.objects)}</div>`).join("") : `<p class="muted">Chưa có.</p>`;
+  } else {
+    $("updates-list").innerHTML = $("papers-list").innerHTML = `<p class="muted">Chưa có lần quét nào.</p>`;
+  }
+  bindObjLinks($("view-news"));
+  const n = L ? L.new_planets.length + L.toi_new.length + L.toi_changed.length + L.papers.length : 0;
+  $("news-badge").textContent = n ? String(n) : "";
+  $("header-note").textContent = L ? `Quét gần nhất: ${L.date}` : "";
+}
+
+// ------------------------------------------------------------------ trợ lý "Hỏi tình hình" (quy tắc, không AI)
+const CHIPS = ["Hôm nay có gì mới?", "Vùng đang xem có gì?", "Tình hình TRAPPIST-1", "Tìm thêm tin vùng đang xem", "Sao giống Mặt Trời chưa ai theo dõi", "Có hành tinh nào đạt chuẩn chưa?", "Trợ lý làm được gì?"];
+
+function say(html, who = "bot") {
+  const d = document.createElement("div"); d.className = `msg ${who}`; d.innerHTML = html;
+  $("chat-log").appendChild(d); bindObjLinks(d); $("chat-log").scrollTop = 1e9;
+}
+
+function findObjectsIn(text) {
+  // tìm tên vật thể trong câu: thử các cụm 1–3 từ, khớp chính xác với chỉ mục tìm kiếm
+  const words = text.replace(/[?!,;:]/g, " ").split(/\s+/).filter(Boolean), found = new Map();
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= words.length; i++) {
+    const key = normName(words.slice(i, i + n).join(" "));
+    if (key.length < 3) continue;
+    const e = searchIndex.find((x) => x[0] === key);
+    if (e && !found.has(e[2].src + e[2].i)) found.set(e[2].src + e[2].i, e);
+  }
+  return [...found.values()].slice(0, 3);
+}
+
+function answerObject(e) {
+  const ref = e[2], name = nameOf(ref), row = ref.src === "star" ? null : data[ref.src].rows[ref.i];
+  const layer = LAYERS.find((l) => objs[l.id] && objs[l.id].ref.some((r) => r.src === ref.src && r.i === ref.i));
+  let why = row && row[col(ref.src, "why")] ? row[col(ref.src, "why")] : null;
+  if (ref.src === "nasa") why = row[row.length - 1].map((p) => `${p[0]}: ${p[p.length - 1]}`).join("<br>");
+  if (ref.src === "untracked") why = "Chưa có trong chương trình săn hành tinh nào (theo các danh sách công khai web đã kiểm tra).";
+  const news = newsFor(namesForRef(ref));
+  return `<b>${esc(name)}</b> · ${esc(layer ? layer.label : e[3])}<br>` + (why ? `${ref.src === "nasa" ? why : esc(why)}<br>` : "") +
+    (news.length ? `Tin mới: <ul>${news.slice(0, 3).map((n) => `<li>${esc(n.date)}: ${esc(n.summary)} ${link(n.url, "nguồn")}</li>`).join("")}</ul>` : "Chưa có tin mới trong các bản tin. ") +
+    `<span class="obj-link" data-obj="${esc(e[1])}">Xem trên bản đồ</span>`;
+}
+
+function answerRegion() {
+  setupFrame();
+  const c = centerRaDec(), rad = Math.min(90, state.fov / 2), counts = [], notable = [];
+  for (const l of LAYERS) {
+    if (!objs[l.id]) continue;
+    let n = 0;
+    objs[l.id].ref.forEach((ref, k) => {
+      const v = objs[l.id].v, u = unit(c.ra, c.dec);
+      const d = Math.acos(Math.max(-1, Math.min(1, v[3 * k] * u[0] + v[3 * k + 1] * u[1] + v[3 * k + 2] * u[2]))) / DEG;
+      if (d <= rad) { n++; if (["nasa_rock_hz", "nasa_giant_hz", "untracked_sun", "refuted", "updates"].includes(l.id) && notable.length < 12) notable.push(nameOf(ref)); }
+    });
+    if (n) counts.push(`${l.label}: <b>${n.toLocaleString("vi-VN")}</b>`);
+  }
+  const names = new Set(notable.map(normName));
+  const news = [];
+  for (const day of (data.news && data.news.items) || []) for (const it of day.items || []) if ((it.objects || []).some((o) => names.has(normName(o)))) news.push(`${day.date}: ${esc(it.summary)}`);
+  return `Vùng đang xem: tâm RA ${hms(c.ra)}, Dec ${dms(c.dec)}, bán kính ${fmtFov(rad)} (đổi bằng tab Quan sát).<ul>${counts.map((x) => `<li>${x}</li>`).join("") || "<li>Không có vật thể nào.</li>"}</ul>` +
+    (notable.length ? `Đáng chú ý: ${objLinks(notable)}<br>` : "") + (news.length ? `Tin liên quan:<ul>${news.slice(0, 4).map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
+}
+
+function answerToday() {
+  const days = (data.news && data.news.items) || [], L = data.updates && data.updates.latest;
+  if (!days.length && !L) return "Chưa có lần quét hằng ngày nào.";
+  const d = days[days.length - 1];
+  let html = d ? `<b>Bản tin ${esc(d.date)}:</b> ${esc(d.headline)}<ul>${(d.items || []).slice(0, 5).map((it) => `<li><b>${esc(it.title)}</b> ${esc(it.summary).slice(0, 220)} ${objLinks(it.objects)}</li>`).join("")}</ul>` : "";
+  if (L) html += `Lần quét ${esc(L.date)}: ${L.new_planets.length} hành tinh mới, ${L.toi_new.length} TOI mới, ${L.toi_changed.length} TOI đổi phân loại, ${L.papers.length} bài arXiv liên quan. Xem đủ ở tab Tin tức.`;
+  return html;
+}
+
+function answerUntracked() {
+  if (!data.untracked) return "Chưa có dữ liệu sao chưa được theo dõi.";
+  const c = data.untracked.cols, rows = data.untracked.rows.filter((r) => r[c.indexOf("sunlike")]).sort((a, b) => a[c.indexOf("dist_pc")] - b[c.indexOf("dist_pc")]);
+  return `Có <b>${rows.length}</b> sao giống Mặt Trời trong 50 pc chưa có trong chương trình săn hành tinh nào (NASA, Kepler, K2, TESS TOI, Breakthrough Listen, HARPS, HIRES, Lick, Gaia). Gần nhất:<ul>` +
+    rows.slice(0, 8).map((r) => `<li>${objLinks([r[c.indexOf("hip")] || "Gaia DR3 " + r[0]])} ${nf(r[c.indexOf("dist_pc")], 1)} pc, G = ${nf(r[c.indexOf("gmag")], 2)}</li>`).join("") +
+    `</ul>Lưu ý: chỉ đối chiếu các danh sách công khai; một số sao có thể đã được chương trình khác quan sát.`;
+}
+
+const REPO_SLUG = "PDK05/exoplanet-hunting";
+
+/** Soạn GitHub Issue "[Yêu cầu quét]" cho tác vụ quét hằng ngày. Trang tĩnh không tự gửi được: người dùng bấm nút,
+    đăng nhập GitHub và gửi; lần quét kế tiếp xử lý, kết quả vào Pull Request để chủ repo duyệt. */
+function answerRequest(objsFound) {
+  let req, label;
+  if (objsFound.length) {
+    const e = objsFound[0];
+    req = { kind: "object", name: e[1] };
+    label = `thiên thể <b>${esc(e[1])}</b>`;
+  } else {
+    setupFrame();
+    const c = centerRaDec(), rad = Math.min(5, Math.max(0.05, state.fov / 2));
+    req = { kind: "region", ra: +c.ra.toFixed(4), dec: +c.dec.toFixed(4), radius_deg: +rad.toFixed(3) };
+    label = `vùng trời đang xem (tâm RA ${hms(c.ra)}, Dec ${dms(c.dec)}, bán kính ${fmtFov(rad)}${state.fov / 2 > 5 ? ", giới hạn 5°: hãy phóng to để quét vùng hẹp hơn" : ""})`;
+  }
+  const target = req.kind === "object" ? req.name : `RA ${req.ra}, Dec ${req.dec}, r ${req.radius_deg}°`;
+  const title = `[Yêu cầu quét] ${target}`;
+  const body = `Yêu cầu tác vụ quét hằng ngày bổ sung tin tức và dữ liệu cho ${req.kind === "object" ? "thiên thể" : "vùng trời"} này.\n\n` +
+    "```yeu-cau-quet\n" + JSON.stringify(req) + "\n```\n\n" +
+    "Chỉ khối trên được máy đọc. Kết quả sẽ nằm trong Pull Request \"Cập nhật hằng ngày\"; issue tự đóng khi Pull Request được merge.\n\nGhi chú thêm (tùy chọn): ";
+  const url = `https://github.com/${REPO_SLUG}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  return `Mình đã soạn yêu cầu quét cho ${label}.<br>Lần quét kế tiếp (07:00 hằng ngày) sẽ tìm hành tinh và TOI trong vùng ở NASA, bài báo arXiv theo tên, rồi đưa vào Pull Request để chủ repo duyệt.<br>` +
+    `${link(url, "→ Mở GitHub để gửi yêu cầu")} <span class="muted">(cần đăng nhập GitHub, bấm "Submit new issue")</span>`;
+}
+
+function reply(q) {
+  const f = fold(q), objsFound = findObjectsIn(q);
+  if (/(tim them|bo sung|yeu cau quet|quet them|quet vung|quet giup|dieu tra|tim tin)/.test(f)) return answerRequest(objsFound);
+  if (/(lam duoc gi|giup|huong dan|help)/.test(f)) return `Mình trả lời từ dữ liệu của web và bản tin hằng ngày, không gọi AI. Bạn có thể hỏi:<ul>` +
+    `<li>"hôm nay có gì mới?"</li><li>"tình hình Kepler-452" (bất kỳ tên hệ, hành tinh, KOI-…, TOI-…, HIP …)</li><li>"vùng đang xem có gì?" (theo hướng nhìn ở tab Quan sát)</li>` +
+    `<li>"sao giống Mặt Trời chưa ai theo dõi"</li><li>"có hành tinh nào đạt chuẩn chưa?"</li>` +
+    `<li>"tìm thêm tin vùng này" hoặc "bổ sung dữ liệu Kepler-186": soạn yêu cầu quét gửi lên GitHub cho tác vụ quét hằng ngày</li></ul>`;
+  if (objsFound.length) return objsFound.map(answerObject).join("<hr>");
+  if (/(vung|khu vuc|dang xem|o day|quanh day|goc nhin)/.test(f)) return answerRegion();
+  if (/(chua (duoc )?theo doi|chua ai|bo trong|vung trong)/.test(f)) return answerUntracked();
+  if (/(dat chuan|dat tieu chi|trai dat thu hai|tieu chi|song sinh)/.test(f))
+    return `Hiện có <b>${data.meta.passed}</b> thiên thể đạt tiêu chí "hành tinh đá trong vùng có thể sống quanh sao song sinh Mặt Trời". Gần nhất là Kepler-452 b (quá lớn, sát mép trong vùng sống) và KOI-7711.01 (ứng viên, sao hơi nhỏ, nghèo kim loại). ${objLinks(["Kepler-452", "KOI-7711.01"])}`;
+  if (/(hom nay|moi|tin tuc|cap nhat|ban tin)/.test(f)) return answerToday();
+  return `Mình chưa hiểu câu này. Thử hỏi tên một thiên thể (vd. "TOI-700", "Kepler-186"), "hôm nay có gì mới?" hoặc "vùng đang xem có gì?".`;
+}
+
+function initNews() {
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  renderNews();
+  $("chat-chips").innerHTML = CHIPS.map((c) => `<button type="button">${c}</button>`).join("");
+  $("chat-chips").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { say(esc(b.textContent), "user"); say(reply(b.textContent)); }));
+  $("chat-form").addEventListener("submit", (ev) => {
+    ev.preventDefault(); const q = $("chat-input").value.trim(); if (!q) return;
+    $("chat-input").value = ""; say(esc(q), "user"); say(reply(q));
+  });
+  say("Chào bạn! Mình là trợ lý của Bản đồ loại trừ. Hỏi mình về tình hình một thiên thể, vùng trời đang xem, hoặc tin mới hôm nay.");
+  if (new URLSearchParams(location.hash.slice(1)).get("tab") === "news") switchTab("news");
+}
