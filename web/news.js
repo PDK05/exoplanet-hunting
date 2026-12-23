@@ -308,7 +308,7 @@ function crossRefsList(ra, dec) {
 }
 
 function variText() {
-  const v = TILESETS.vari.meta, x = TILESETS.vsx.meta;
+  const v = TILESETS.vari && TILESETS.vari.meta, x = TILESETS.vsx && TILESETS.vsx.meta;  // lớp có thể chưa dựng
   return `SAO BIẾN QUANG: ` + (x ? `${x.count.toLocaleString("vi-VN")} sao biến quang đã ghi nhận trong AAVSO VSX (cờ V=0), theo nhóm: ${Object.entries(x.by_class).map(([k, n]) => `${k} ${n}`).join(", ")}. ` : "") +
     (data.gcvs ? `${data.gcvs.rows.length.toLocaleString("vi-VN")} sao biến quang có tên trong GCVS. ` : "") +
     (v ? `Gaia DR3 có ${v.count_dr3.toLocaleString("vi-VN")} sao có thể biến quang; DR4 gắn cờ ${v.count_dr4.toLocaleString("vi-VN")} sao (VARIABLE/POSSIBLE). ` : "") +
