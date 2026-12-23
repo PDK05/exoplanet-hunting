@@ -286,6 +286,13 @@ function reply(q) {
     `<li>"sao giống Mặt Trời chưa ai theo dõi"</li><li>"có hành tinh nào đạt chuẩn chưa?"</li>` +
     `<li>"tóm tắt" (các bài vừa liệt kê) hoặc "tóm tắt TRAPPIST-1"</li>` +
     `<li>"tìm thêm tin vùng này" hoặc "bổ sung dữ liệu Kepler-186": soạn yêu cầu quét gửi lên GitHub cho tác vụ quét hằng ngày</li></ul>`;
+  if (/(nhac|de cap|nhieu nhat|pho bien|noi tieng|quan tam)/.test(f)) {
+    const onlyHip = /hip/.test(f), list = mentionCounts().filter((o) => !onlyHip || o.hip);
+    return (list.length ? `Được nhắc nhiều nhất${onlyHip ? " (sao có số HIP)" : ""} trong các bài báo web đã quét:<ul>` +
+      list.slice(0, 10).map((o) => `<li>${objLinks([o.name])}${o.hip ? ` = ${esc(o.hip)}` : ""}: ${o.n} bài</li>`).join("") + "</ul>"
+      : `Chưa có ${onlyHip ? "sao mang số HIP nào" : "thiên thể nào"} được nhắc trong các bài báo đã quét. `) +
+      `<span class="muted small">Chỉ đếm trong các bài web đã quét (arXiv vài ngày gần đây + yêu cầu quét), không phải toàn bộ tài liệu. Muốn đếm đầy đủ cho một sao: gõ "tìm thêm tin HIP …" để quét cả bài cũ.</span>`;
+  }
   if (objsFound.length) return objsFound.map(answerObject).join("<hr>");
   if (/(vung|khu vuc|dang xem|o day|quanh day|goc nhin)/.test(f)) return answerRegion();
   if (/(chua (duoc )?theo doi|chua ai|bo trong|vung trong)/.test(f)) return answerUntracked();
@@ -366,6 +373,30 @@ function papersText() {
   return out.length ? "\nBÀI BÁO GẦN ĐÂY:\n" + out.join("\n") : "";
 }
 
+/** Đếm số lần mỗi thiên thể được nhắc trong bài báo (mọi lần quét) và bản tin; ghép số HIP qua danh sách SETI. */
+function mentionCounts() {
+  const count = new Map(), seenPaper = new Set();
+  const bump = (name, k) => { const key = normName(name).replace(/[b-h]$/, ""); const o = count.get(key) || { name, n: 0, src: new Set() }; o.n++; o.src.add(k); count.set(key, o); };
+  for (const s of (data.updates && data.updates.history) || [])
+    for (const p of [...(s.papers || []), ...(s.requests || []).flatMap((q) => q.papers || [])])
+      if (!seenPaper.has(p.id)) { seenPaper.add(p.id); new Set(p.objects.map((o) => o.replace(/\s[b-h]$/, ""))).forEach((o) => bump(o, p.id)); }
+  const hipOf = (name) => {
+    const e = searchIndex.find((x) => x[0] === normName(name) && x[2].src === "nasa");
+    if (!e) return null;
+    const r = data.nasa.rows[e[2].i], s = data.seti.rows.find((t) => Math.abs(t[2] - r[2]) < 0.05 && sep(r[1], r[2], t[1], t[2]) < 2 / 60);
+    return s ? s[0].replace("HIP", "HIP ") : null;
+  };
+  return [...count.values()].sort((a, b) => b.n - a.n).map((o) => ({ ...o, hip: hipOf(o.name) }));
+}
+
+function mentionsText(onlyHip) {
+  const all = mentionCounts(), list = onlyHip ? all.filter((o) => o.hip) : all;
+  const nPapers = new Set(((data.updates && data.updates.history) || []).flatMap((s) => s.papers.map((p) => p.id))).size;
+  return `MỨC ĐỘ ĐƯỢC NHẮC TỚI (đếm số bài báo trong các lần quét của web, ${nPapers} bài arXiv gần đây + bài từ yêu cầu quét; KHÔNG phải toàn bộ tài liệu khoa học):\n` +
+    (list.length ? list.slice(0, 15).map((o) => `- ${o.name}${o.hip ? ` (= ${o.hip})` : ""}: ${o.n} bài`).join("\n")
+                 : (onlyHip ? "- Chưa có sao mang số HIP nào được nhắc trong các bài đã quét." : "- Chưa có dữ liệu."));
+}
+
 function retrieveContext(q) {
   const f = fold(q), parts = [overviewText()], found = findObjectsIn(q);
   for (const e of found) parts.push(`THIÊN THỂ ${e[1]}:\n${strip(answerObject(e))}\nTHÔNG SỐ: ${e[2].src === "star" ? "sao sáng nền" : rowText(e[2].src, e[2].i)}`);
@@ -376,6 +407,7 @@ function retrieveContext(q) {
   if (/(moi|tin|bai bao|hom nay|cap nhat|nghien cuu|tom tat)/.test(f)) parts.push(strip(answerToday()) + papersText());
   if (/(vung|dang xem|o day|quanh day|bau troi|huong)/.test(f)) parts.push(strip(answerRegion()));
   if (/(seti|tin hieu|van minh|nguoi ngoai|breakthrough|hip|lien lac)/.test(f)) parts.push(setiText(), refutedText());
+  if (/(nhac|de cap|nhieu nhat|nhieu|pho bien|noi tieng|quan tam|hot)/.test(f)) parts.push(mentionsText(/hip/.test(f)));
   return [...new Set(parts)].join("\n\n").slice(0, 9000);
 }
 

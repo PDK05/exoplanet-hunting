@@ -50,8 +50,25 @@ async function load(choice, onProgress) {
   }
 }
 
+// Mỗi lần chỉ một lệnh sinh chữ: hai lệnh chạy chồng trên cùng engine có thể làm hỏng / giải phóng nó
+let queue = Promise.resolve();
+
 /** Hỏi AI với dữ liệu tra sẵn; onToken nhận toàn bộ câu trả lời tới thời điểm đó (để vẽ dần). */
-async function ask(question, context, onToken) {
+function ask(question, context, onToken) {
+  const run = queue.then(() => askOnce(question, context, onToken).catch(async (e) => {
+    // engine bị giải phóng (mất GPU, tab chạy nền lâu…): nạp lại từ bộ nhớ đệm (nhanh) rồi thử lại một lần
+    if (!/disposed|device|lost|destroyed/i.test(e.message)) throw e;
+    const choice = Object.keys(MODELS).find((k) => [MODELS[k].f16, MODELS[k].f32].includes(state.model)) || "light";
+    state.engine = null;
+    onToken && onToken("(AI bị ngắt, đang nạp lại mô hình từ bộ nhớ đệm…)");
+    await load(choice);
+    return askOnce(question, context, onToken);
+  }));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function askOnce(question, context, onToken) {
   if (!state.engine) throw new Error("AI chưa bật.");
   const chunks = await state.engine.chat.completions.create({
     messages: [
