@@ -2,13 +2,13 @@
  "items": [
   {
    "date": "2026-12-23",
-   "written_at": "2026-12-23T13:23+00:00",
+   "written_at": "2026-12-23T13:45+00:00",
    "headline": "15 mục mới (chưa tóm tắt bằng AI).",
    "model": null,
    "items": [
     {
      "title": "bài báo arXiv",
-     "summary": "Prospects for Exoplanet Atmospheric Characterization with the Proposed 13.7 m National Large Optical-Infrared Telescope (NLOT). Tóm tắt: The proposed 13.7 m National Large Optical--Infrared Telescope (NLOT) at Hanle, India, would be the largest optical-infrared telescope in the Eastern Hemisphere, f",
+     "summary": "Prospects for Exoplanet Atmospheric Characterization with the Proposed 13.7 m National Large Optical-Infrared Telescope (NLOT)",
      "objects": [
       "HAT-P-11 b",
       "WASP-76 b",
@@ -18,7 +18,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "How Precisely Must We Observe to Use Haze as an Atmospheric Diagnostic. Tóm tắt: Photochemical hazes are expected to be widespread in terrestrial exoplanet atmospheres and can strongly influence their observability.However the wavelength dependent optical behavior of such particles remains poorly ma",
+     "summary": "How Precisely Must We Observe to Use Haze as an Atmospheric Diagnostic",
      "objects": [
       "TRAPPIST-1 e"
      ],
@@ -26,7 +26,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Molecular escape from sub-Neptune atmospheres constrained by JWST and He I 10830 A. Tóm tắt: Sub-Neptunes orbiting M dwarfs are increasingly found to host metal-enriched, water-bearing atmospheres, in which molecules can survive to the low pressures where an escaping wind is launched. We present hyd",
+     "summary": "Molecular escape from sub-Neptune atmospheres constrained by JWST and He I 10830 A",
      "objects": [
       "GJ 1214 b",
       "GJ 3090 b",
@@ -36,7 +36,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b. Tóm tắt: We present a 2.87-5.14 $μ$m JWST NIRSpec/G395H transmission spectrum of the 1.77 R$_{\\oplus}$, 6.5 M$_{\\oplus}$, Teq = 1006 K super-Earth HD 15337 b (also known as TOI-402.01). This planet is located in a multiplanet system",
+     "summary": "JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b",
      "objects": [
       "HD 15337 b",
       "HD 15337 c",
@@ -46,7 +46,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Comparing the Standards of Evidence for Recent Life Detection Claims. Tóm tắt: This paper applies the five questions of the standards of evidence framework developed by Meadows et al. (2022) to eleven biosignature and technosignature claims made between 1906 and 2024. None of the eleven claims has r",
+     "summary": "Comparing the Standards of Evidence for Recent Life Detection Claims",
      "objects": [
       "K2-18 b"
      ],
@@ -54,7 +54,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Tracking advanced planetary systems (TAPAS) with HARPS-N IX. On the number of planets orbiting HD 102272. Tóm tắt: The aim of this paper is to present an updated, in-depth radial-velocity (RV) analysis and dynamical orbital solutions for the solar-mass, low-metallicity, evolved star HD 102272. The s",
+     "summary": "Tracking advanced planetary systems (TAPAS) with HARPS-N IX. On the number of planets orbiting HD 102272",
      "objects": [
       "HD 102272",
       "HD 102272 b"
@@ -63,7 +63,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Mitigating stellar activity to characterise Earth-Sized exoplanets. Tóm tắt: Understanding the formation and evolution of planetary systems is one of the central goals of exoplanet research, and the models are built on constraints drawn from observations. Exoplanets are typically characterised by me",
+     "summary": "Mitigating stellar activity to characterise Earth-Sized exoplanets",
      "objects": [
       "HD 23472",
       "TOI-469",
@@ -73,7 +73,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Atmospheric Characterization of TRAPPIST-1 h and its Active Host Star with JWST/NIRSpec-PRISM. Tóm tắt: We present ultra-precise JWST/NIRSpec-PRISM transit spectroscopy of the terrestrial exoplanets TRAPPIST-1 b and h, together with a comprehensive characterization of their variable ultracool dwarf ",
+     "summary": "Atmospheric Characterization of TRAPPIST-1 h and its Active Host Star with JWST/NIRSpec-PRISM",
      "objects": [
       "TRAPPIST-1",
       "TRAPPIST-1 b",
@@ -83,7 +83,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "On the Detectability of Planetary Shape Distortions with Shadow Imaging. Tóm tắt: Transit light curves present an exciting opportunity to search for anomalous transiting objects and potential Dyson structure candidates, which may manifest as unusual non-spherical transit phenomena. Shadow imaging pr",
+     "summary": "On the Detectability of Planetary Shape Distortions with Shadow Imaging",
      "objects": [
       "WASP-103 b",
       "WASP-107 b",
@@ -93,7 +93,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "The Roasting Marshmallows Program with IGRINS on Gemini South VII: A New Avenue for Probing Na in Ultra-hot Exoplanets. Tóm tắt: Characterisations of sodium (Na) in exoplanets are nearly synonymous with transit spectroscopy of the 589\\,nm doublet. Meanwhile in thermal emission, the lower planet-to-s",
+     "summary": "The Roasting Marshmallows Program with IGRINS on Gemini South VII: A New Avenue for Probing Na in Ultra-hot Exoplanets",
      "objects": [
       "K2-166",
       "WASP-121",
@@ -104,7 +104,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Exploring chemical inhomogeneities in the atmosphere of KELT-20 b with high-resolution spectroscopy. Tóm tắt: Ultra-hot Jupiters (UHJs) are the hottest known exoplanets, with dayside temperatures approaching those of K-type stars. These extreme temperatures lead to dayside dissociation of molecules ",
+     "summary": "Exploring chemical inhomogeneities in the atmosphere of KELT-20 b with high-resolution spectroscopy",
      "objects": [
       "KELT-20 b"
      ],
@@ -112,7 +112,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "Limb Darkening of 18 TESS Solar-like Oscillators with CHARA Interferometry. Tóm tắt: Limb darkening (LD) describes the centre-to-limb variation of the intensity across a stellar disc. It is important when measuring stellar angular diameters and for exoplanet transits and is generally inferred from a",
+     "summary": "Limb Darkening of 18 TESS Solar-like Oscillators with CHARA Interferometry",
      "objects": [
       "HD 219134"
      ],
@@ -120,7 +120,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "JWST/MIRI Coronagraphy Reveals a Complex M-dwarf System: an Eccentric Warm Jupiter and Benchmark Binary Brown-Dwarf Pair Orbiting HIP 79431. Tóm tắt: HIP 79431 is a nearby (14.58 pc), metal-rich ([Fe/H] = +0.4 dex) M3V dwarf hosting an eccentric ($e\\approx0.27$) warm Jupiter at 0.35 AU. Long-baselin",
+     "summary": "JWST/MIRI Coronagraphy Reveals a Complex M-dwarf System: an Eccentric Warm Jupiter and Benchmark Binary Brown-Dwarf Pair Orbiting HIP 79431",
      "objects": [
       "HIP 79431"
      ],
@@ -128,7 +128,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "HAT-P-11b with NIRSpec/G395H: A Warm Neptune with CO2, Aerosols, and No Evidence for Sulphur Photochemistry. Tóm tắt: We present two JWST NIRSpec/G395H transit observations of the ~800K, 0.45RJ, 0.08MJ exo-Neptune HAT-P-11b, which was previously observed to have an anomalously low metallicity for it",
+     "summary": "HAT-P-11b with NIRSpec/G395H: A Warm Neptune with CO2, Aerosols, and No Evidence for Sulphur Photochemistry",
      "objects": [
       "HAT-P-11 b"
      ],
@@ -136,7 +136,7 @@
     },
     {
      "title": "bài báo arXiv",
-     "summary": "First-Order Geophysical Modeling of Core Size, Mantle Lithology, and Magnetospheric Shielding for Selected Rocky Exoplanets. Tóm tắt: Terrestrial exoplanets are exciting cases of geophysical modeling, primarily for their aspects of being fringe cases and for habitability. A rocky planet's ability to",
+     "summary": "First-Order Geophysical Modeling of Core Size, Mantle Lithology, and Magnetospheric Shielding for Selected Rocky Exoplanets",
      "objects": [
       "Kepler-442 b",
       "LHS 1140 b",

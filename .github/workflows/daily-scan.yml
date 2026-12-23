@@ -70,6 +70,8 @@ jobs:
           add-paths: |
             web/data/updates.json
             web/data/news.json
+            web/data/paper_summaries.json
+            web/data/confirmed.json
           commit-message: "data: daily scan ${{ steps.today.outputs.date }}"
           title: "Cập nhật hằng ngày ${{ steps.today.outputs.date }}"
           body-path: ${{ runner.temp }}/pr_body.md

@@ -10,7 +10,8 @@ Các bước bên trong:
        thiên thể trên bản đồ (hệ NASA, hành tinh, TOI-…, KOI-…, Kepler-…, K2-…, HIP …, TIC …).
     3. Yêu cầu quét (tùy chọn, --requests): issue GitHub có tiêu đề "[Yêu cầu quét]" do trợ lý trên web soạn sẵn. Chỉ đọc
        khối JSON ```yeu-cau-quet``` (tên một thiên thể, hoặc tâm + bán kính một vùng trời); tìm NASA / TOI trong vùng
-       (truy vấn chỉ chứa số) và bài arXiv theo tên.
+       (truy vấn chỉ chứa số) và bài báo theo tên ở MỌI thời điểm: arXiv (mới nhất) + OpenAlex (tạp chí và arXiv,
+       bài được trích dẫn nhiều nhất và bài mới nhất).
     4. Ghi web/data/updates.json: lần quét mới nhất + lịch sử 30 lần gần nhất. Tạo web/data/news.json rỗng nếu chưa có.
 
 Cách chạy:
@@ -36,7 +37,16 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "web" / "data"
 NASA_TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 ARXIV = "https://export.arxiv.org/api/query"
-ATOM = {"a": "http://www.w3.org/2005/Atom"}
+ATOM = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
+
+
+def arxiv_extra(e):
+    """journal_ref và comment của arXiv: dấu hiệu bài đã qua bình duyệt (vd. "Accepted to ApJ", "Nature 2026")."""
+    jr = e.find("x:journal_ref", ATOM); cm = e.find("x:comment", ATOM)
+    jr = " ".join(jr.text.split()) if jr is not None and jr.text else None
+    cm = " ".join(cm.text.split()) if cm is not None and cm.text else None
+    refereed = bool(jr) or bool(cm and re.search(r"\b(accepted|published|in press)\b", cm, re.I))
+    return {"journal_ref": jr, "comment": cm, "refereed": refereed}
 TOI_DISP = {"PC": "ứng viên", "CP": "đã xác nhận", "KP": "hành tinh đã biết", "FP": "dương tính giả", "FA": "báo động giả", "APC": "ứng viên mơ hồ"}
 
 
@@ -138,7 +148,7 @@ def scan_arxiv(days):
             if hits:
                 papers.append({"id": e.find("a:id", ATOM).text.rsplit("/", 1)[-1], "title": title, "date": pub.date().isoformat(),
                                "authors": [a.find("a:name", ATOM).text for a in e.findall("a:author", ATOM)][:6],
-                               "url": e.find("a:id", ATOM).text, "objects": sorted(hits), "abstract": summary[:600]})
+                               "url": e.find("a:id", ATOM).text, "objects": sorted(hits), "abstract": summary[:1200], **arxiv_extra(e)})
         if stop:
             break
         start += 200
@@ -156,7 +166,56 @@ def arxiv_search(name, limit=8):
     return [{"id": e.find("a:id", ATOM).text.rsplit("/", 1)[-1], "title": " ".join(e.find("a:title", ATOM).text.split()),
              "date": e.find("a:published", ATOM).text[:10], "url": e.find("a:id", ATOM).text, "objects": [name],
              "authors": [a.find("a:name", ATOM).text for a in e.findall("a:author", ATOM)][:6],
-             "abstract": " ".join(e.find("a:summary", ATOM).text.split())[:600]} for e in ET.fromstring(r.text).findall("a:entry", ATOM)]
+             "abstract": " ".join(e.find("a:summary", ATOM).text.split())[:1200], **arxiv_extra(e)}
+            for e in ET.fromstring(r.text).findall("a:entry", ATOM)]
+
+
+OPENALEX = "https://api.openalex.org/works"
+
+
+def openalex_search(name, limit=8):
+    """Bài báo mọi thời điểm (tạp chí lẫn arXiv) từ OpenAlex, miễn phí, không cần khóa: vừa bài được trích dẫn nhiều nhất
+    (thường là bài cũ, nền tảng) vừa bài mới nhất."""
+    q = re.sub(r"[^\w\s\-+.']", " ", name).strip()
+    out, seen = [], set()
+    # tên phải nằm trong tiêu đề hoặc tóm tắt; chỉ bài trên tạp chí hoặc arXiv (loại Zenodo, OSF… chưa qua bình duyệt)
+    flt = f'title_and_abstract.search:"{q}",primary_location.source.type:journal|repository,type:article|preprint|review|letter'
+    for sort in ("cited_by_count:desc", "publication_date:desc"):
+        try:
+            r = requests.get(OPENALEX, params={"filter": flt, "sort": sort, "per-page": limit * 2,
+                                               "select": "id,title,publication_date,doi,primary_location,authorships,abstract_inverted_index,cited_by_count"},
+                             timeout=60)
+            r.raise_for_status()
+        except Exception as exc:  # hết hạn mức miễn phí trong ngày hoặc lỗi mạng: bỏ qua, vẫn còn arXiv
+            print(f"   OpenAlex lỗi cho {name}: {exc}", flush=True); break
+        kept = 0
+        for w in r.json().get("results", []):
+            src = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
+            stype = ((w.get("primary_location") or {}).get("source") or {}).get("type")
+            if not w.get("title") or w["id"] in seen or kept >= limit:
+                continue
+            if stype == "repository" and "arxiv" not in src.lower():  # kho lưu trữ: chỉ nhận arXiv
+                continue
+            seen.add(w["id"]); kept += 1
+            inv = w.get("abstract_inverted_index") or {}
+            words = sorted(((pos, word) for word, ps in inv.items() for pos in ps))
+            out.append({"id": "openalex:" + w["id"].rsplit("/", 1)[-1], "title": " ".join(w["title"].split()), "date": w.get("publication_date"),
+                        "url": w.get("doi") or w["id"], "objects": [name], "venue": src, "cited_by": w.get("cited_by_count"),
+                        "authors": [a["author"]["display_name"] for a in (w.get("authorships") or [])[:6]],
+                        "abstract": " ".join(x for _, x in words)[:1200], "source": "OpenAlex",
+                        "refereed": stype == "journal", "journal_ref": src if stype == "journal" else None})
+        time.sleep(1)
+    return out
+
+
+def find_papers(name, n_arxiv=8, n_openalex=8):
+    """arXiv (mới nhất) + OpenAlex (trích dẫn nhiều nhất và mới nhất), bỏ trùng theo tiêu đề."""
+    papers, titles = [], set()
+    for p in arxiv_search(name, n_arxiv) + openalex_search(name, n_openalex):
+        key = re.sub(r"\W", "", p["title"].lower())[:80]
+        if key not in titles:
+            titles.add(key); papers.append(p)
+    return papers
 
 
 def locate(name):
@@ -225,13 +284,13 @@ def process_requests(path):
                 if loc:
                     item.update(ra=loc[1], dec=loc[2])
                     item["planets"], item["tois"] = cone(loc[1], loc[2], 0.02)
-                item["papers"] = arxiv_search(name)
+                item["papers"] = find_papers(name)
             elif req.get("kind") == "region":
                 ra, dec, rad = float(req["ra"]), float(req["dec"]), min(5.0, float(req.get("radius_deg", 1)))
                 item.update(target=f"RA {ra:.3f}°, Dec {dec:+.3f}°, bán kính {rad:.2f}°", ra=ra, dec=dec, radius_deg=rad)
                 item["planets"], item["tois"] = cone(ra, dec, rad)
                 hosts = list(dict.fromkeys(p["hostname"] for p in item["planets"]))[:6]
-                item["papers"] = [p for h in hosts for p in arxiv_search(h, 3)]
+                item["papers"] = [p for h in hosts for p in find_papers(h, 3, 3)]
             else:
                 continue
             print(f"   yêu cầu #{item['issue']} ({item['kind']}): {item['target']} → {len(item.get('planets', []))} hành tinh, "

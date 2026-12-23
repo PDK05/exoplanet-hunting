@@ -115,9 +115,110 @@ def ask_model(token, model, data):
     return out
 
 
+PAPER_PROMPT = """Tóm tắt từng bài báo thiên văn dưới đây bằng tiếng Việt cho người không chuyên: 2–4 câu mỗi bài, nói bài làm gì,
+dùng dữ liệu / kính nào, kết quả chính và mức độ chắc chắn. CHỈ dựa trên tiêu đề và tóm tắt gốc được cho; không thêm số liệu hay
+kết luận không có trong đó; giữ nguyên tên thiên thể, tên kính. Không phóng đại.
+Trả về DUY NHẤT một JSON: {"<id>": "<tóm tắt tiếng Việt>", ...} với đúng các id được cho.
+
+Bài báo:
+"""
+
+
+def summarize_papers(token, model, upd):
+    """Tóm tắt tiếng Việt cho mọi bài arXiv trong updates.json chưa có tóm tắt → web/data/paper_summaries.json."""
+    path = DATA / "paper_summaries.json"
+    done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    papers = {}
+    for scan in upd.get("history", []):
+        for p in scan.get("papers", []) + [x for q in scan.get("requests", []) for x in q.get("papers", [])]:
+            if p["id"] not in done:
+                papers[p["id"]] = p
+    todo = list(papers.values())
+    print(f"Tóm tắt bài báo: {len(todo)} bài chưa có (đã có {len(done)})")
+    for k in range(0, len(todo), 8):  # 8 bài mỗi lần gọi để đỡ tốn hạn mức
+        batch = [{"id": p["id"], "title": p["title"], "abstract": p["abstract"]} for p in todo[k:k + 8]]
+        try:
+            r = requests.post(f"{API}/inference/chat/completions", headers=headers(token), timeout=180, json={
+                "model": model, "temperature": 0.2,
+                "messages": [{"role": "user", "content": PAPER_PROMPT + json.dumps(batch, ensure_ascii=False)}]})
+            r.raise_for_status()
+            text = r.json()["choices"][0]["message"]["content"]
+            got = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+            for b in batch:
+                if isinstance(got.get(b["id"]), str) and got[b["id"]].strip():
+                    done[b["id"]] = {"vi": got[b["id"]].strip(), "model": model, "date": datetime.now(timezone.utc).date().isoformat()}
+        except Exception as exc:  # hết hạn mức hoặc lỗi: giữ phần đã có, lần sau làm tiếp
+            print(f"  dừng tóm tắt bài báo: {exc}"); break
+    path.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+    return done
+
+
+CONFIRM_PROMPT = """Bạn là người thẩm định khoa học khắt khe. Với mỗi bài báo dưới đây (ĐÃ qua bình duyệt), quyết định nó có phải là
+kết quả ĐÃ XÁC NHẬN và CHƯA TỪNG CÓ TIỀN LỆ hay không. Chỉ chọn khi CHÍNH tóm tắt nói rõ cả hai:
+  1. "lần đầu tiên" / "first" (phát hiện, đo đạc, loại thiên thể chưa từng có) — không phải "cải thiện", "thêm một", "mẫu lớn hơn";
+  2. đã xác nhận: phát hiện ≥ 5σ, hoặc xác nhận độc lập, hoặc "confirmed / unambiguous / definitive" — KHÔNG chọn nếu có
+     "candidate", "tentative", "hint", "possible", "evidence for", "suggest", "may", "could", ngưỡng < 5σ.
+Phần lớn bài KHÔNG đạt; trả danh sách rỗng là bình thường. Không suy diễn ngoài tóm tắt.
+Trả về DUY NHẤT JSON: {"confirmed": [{"id": "...", "title_vi": "<tiêu đề tiếng Việt>", "summary_vi": "<2-3 câu>",
+"first": "<câu trong tóm tắt cho thấy 'lần đầu'>", "evidence": "<câu trong tóm tắt cho thấy đã xác nhận>"}]}
+
+Bài báo:
+"""
+
+
+def propose_confirmed(token, model, scan):
+    """Đề xuất vào tab "Đã xác nhận": (1) lọc cứng: bài đã qua bình duyệt; (2) AI chọn bài tự nói là 'lần đầu' VÀ 'đã xác nhận',
+    kèm câu trích dẫn chứng; câu trích phải có thật trong tóm tắt; (3) chủ repo duyệt qua Pull Request. Trả các mục mới."""
+    pool = {p["id"]: p for p in scan["papers"] + [x for q in scan.get("requests", []) for x in q.get("papers", [])] if p.get("refereed")}
+    if not pool:
+        return []
+    batch = [{"id": p["id"], "title": p["title"], "venue": p.get("journal_ref"), "abstract": p.get("abstract_en", p["abstract"])} for p in pool.values()][:25]
+    r = requests.post(f"{API}/inference/chat/completions", headers=headers(token), timeout=180, json={
+        "model": model, "temperature": 0, "messages": [{"role": "user", "content": CONFIRM_PROMPT + json.dumps(batch, ensure_ascii=False)}]})
+    r.raise_for_status()
+    got = json.loads(re.search(r"\{.*\}", r.json()["choices"][0]["message"]["content"], re.S).group(0)).get("confirmed", [])
+    squash = lambda s: re.sub(r"\W", "", str(s).lower())
+    out = []
+    for c in got:
+        p = pool.get(c.get("id"))
+        if not p:
+            continue
+        ab = squash(p.get("abstract_en", p["abstract"]))
+        if not (c.get("first") and c.get("evidence") and squash(c["first"])[:40] in ab and squash(c["evidence"])[:40] in ab):
+            continue  # câu dẫn chứng AI đưa ra không có trong tóm tắt thật: loại
+        out.append({"id": p["id"], "date": p.get("date"), "proposed": scan["date"], "title": p["title"], "title_vi": c.get("title_vi"),
+                    "summary_vi": c.get("summary_vi"), "first": c["first"], "evidence": c["evidence"], "venue": p.get("journal_ref"),
+                    "url": p["url"], "objects": p.get("objects", []), "model": model})
+    return out
+
+
 def main():
     upd = json.loads((DATA / "updates.json").read_text(encoding="utf-8"))
     scan = upd["latest"]
+    token = os.environ.get("GITHUB_TOKEN")
+    summaries = {}
+    if token:
+        try:
+            summaries = summarize_papers(token, pick_model(token), upd)
+        except Exception as exc:
+            print(f"Không tóm tắt được bài báo: {exc}")
+    for p in scan["papers"] + [x for q in scan.get("requests", []) for x in q.get("papers", [])]:
+        p["abstract_en"] = p["abstract"]
+        if p["id"] in summaries:  # bản tin dùng tóm tắt tiếng Việt thay cho tóm tắt gốc tiếng Anh
+            p["abstract"] = summaries[p["id"]]["vi"]
+    # tab "Đã xác nhận": chỉ đề xuất, chủ repo duyệt qua Pull Request
+    cpath = DATA / "confirmed.json"
+    confirmed = json.loads(cpath.read_text(encoding="utf-8")) if cpath.exists() else {"items": []}
+    new_confirmed = []
+    if token:
+        try:
+            have = {c["id"] for c in confirmed["items"]}
+            new_confirmed = [c for c in propose_confirmed(token, pick_model(token), scan) if c["id"] not in have]
+            confirmed["items"] += new_confirmed
+            print(f"Đề xuất vào tab Đã xác nhận: {len(new_confirmed)}")
+        except Exception as exc:
+            print(f"Không xét được tab Đã xác nhận: {exc}")
+    cpath.write_text(json.dumps(confirmed, ensure_ascii=False, indent=1), encoding="utf-8")
     data = facts(scan)
     path = DATA / "news.json"
     news = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"items": []}
@@ -125,7 +226,6 @@ def main():
     if not data:
         entry.update(headline="Hôm nay không có dữ liệu hay bài báo mới liên quan tới các thiên thể trên bản đồ.", items=[], model=None)
     else:
-        token = os.environ.get("GITHUB_TOKEN")
         try:
             if not token:
                 raise RuntimeError("không có GITHUB_TOKEN")
@@ -135,12 +235,18 @@ def main():
         except Exception as exc:  # dự phòng: bản tin liệt kê, không AI
             print(f"Không gọi được AI ({exc}); ghi bản tin dạng liệt kê")
             entry.update(headline=f"{len(data)} mục mới (chưa tóm tắt bằng AI).", model=None,
-                         items=[{"title": d["kind"], "summary": d["text"][:300], "objects": d["objects"], "url": d["url"]} for d in data])
+                         items=[{"title": d["kind"], "summary": d["text"].split(". Tóm tắt:")[0][:400], "objects": d["objects"], "url": d["url"]}
+                                for d in data])  # bài báo: chỉ tiêu đề; nút "Tóm tắt" trên web hiện phần tóm tắt
     news["items"] = [e for e in news.get("items", []) if e.get("date") != entry["date"]][-59:] + [entry]
     path.write_text(json.dumps(news, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Đã ghi {path.relative_to(ROOT)}")
     if os.environ.get("PR_BODY_PATH"):  # nội dung Pull Request cho GitHub Actions
-        Path(os.environ["PR_BODY_PATH"]).write_text(pr_body(scan, entry), encoding="utf-8")
+        body = pr_body(scan, entry)
+        if new_confirmed:
+            body += ("\n\n## ⚠ Đề xuất vào tab \"Đã xác nhận\" (web/data/confirmed.json)\n"
+                     "Chỉ giữ mục thật sự là kết quả ĐÃ XÁC NHẬN và CHƯA TỪNG CÓ TIỀN LỆ; xóa mục khác khỏi tệp trước khi merge.\n\n" +
+                     "\n".join(f"- {c['title']} ({c.get('venue')}) {c['url']}\n  - lần đầu: \"{c['first']}\"\n  - xác nhận: \"{c['evidence']}\"" for c in new_confirmed))
+        Path(os.environ["PR_BODY_PATH"]).write_text(body, encoding="utf-8")
 
 
 if __name__ == "__main__":

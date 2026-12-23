@@ -10,8 +10,9 @@ function switchTab(tab) {
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   $("view-sky").hidden = tab !== "sky";
   $("view-news").hidden = tab !== "news";
+  $("view-confirmed").hidden = tab !== "confirmed";
   if (tab === "sky") { resize(); state.dirty = true; }
-  history.replaceState(null, "", tab === "news" ? "#tab=news" : location.pathname);
+  history.replaceState(null, "", tab === "sky" ? location.pathname : `#tab=${tab}`);
 }
 
 function gotoObject(name) {
@@ -21,8 +22,34 @@ function gotoObject(name) {
   if (e) select(e[2]); else { $("search").value = name; runSearch(name); }
 }
 
+// ------------------------------------------------------------------ nút "Tóm tắt" cạnh bài báo
+let paperIndex = null;  // url / id → bài báo (từ mọi lần quét, kể cả yêu cầu quét)
+function paperFor(key) {
+  if (!paperIndex) {
+    paperIndex = new Map();
+    for (const s of (data.updates && data.updates.history) || [])
+      for (const p of [...(s.papers || []), ...(s.requests || []).flatMap((q) => q.papers || [])]) { paperIndex.set(p.url, p); paperIndex.set(p.id, p); }
+  }
+  return paperIndex.get(key);
+}
+const sumBtn = (key) => (paperFor(key) ? ` <button type="button" class="sum-btn" data-paper="${esc(key)}">Tóm tắt</button><div class="sum-box" hidden></div>` : "");
+
+function bindSumButtons(root) {
+  root.querySelectorAll(".sum-btn").forEach((b) => b.addEventListener("click", () => {
+    const box = b.nextElementSibling, p = paperFor(b.dataset.paper), s = data.paper_summaries && data.paper_summaries[p.id];
+    if (!box.hidden) { box.hidden = true; b.textContent = "Tóm tắt"; return; }
+    box.innerHTML = s ? `<b>Tóm tắt (AI, ${esc(s.model)}):</b> ${esc(s.vi)}`
+      : `<span class="muted">Chưa có tóm tắt AI cho bài này (sẽ có sau lần quét kế tiếp). Tóm tắt gốc:</span> ${esc(p.abstract || "không có")}`;
+    if (p.venue || p.cited_by != null) box.innerHTML += `<div class="muted small">${esc(p.venue || "")}${p.cited_by != null ? ` · ${p.cited_by} trích dẫn` : ""}</div>`;
+    box.hidden = false; b.textContent = "Ẩn tóm tắt";
+  }));
+}
+
 const objLinks = (names) => (names || []).map((n) => `<span class="obj-link" data-obj="${esc(n)}">${esc(n)}</span>`).join("");
-function bindObjLinks(root) { root.querySelectorAll(".obj-link").forEach((a) => a.addEventListener("click", () => gotoObject(a.dataset.obj))); }
+function bindObjLinks(root) {
+  root.querySelectorAll(".obj-link").forEach((a) => a.addEventListener("click", () => gotoObject(a.dataset.obj)));
+  bindSumButtons(root);
+}
 
 // ------------------------------------------------------------------ tin theo vật thể (khung thông tin)
 function newsFor(names) {
@@ -40,7 +67,7 @@ function newsSection(names) {
   const list = newsFor(names);
   if (!list.length) return "";
   return `<div class="sub" style="margin-top:8px">Tin tức và bài báo mới (${list.length}):</div><ul>` +
-    list.slice(0, 8).map((n) => `<li><span class="muted">${esc(n.date)}</span> ${esc(n.summary)} ${link(n.url, "nguồn")}</li>`).join("") + "</ul>";
+    list.slice(0, 8).map((n) => `<li><span class="muted">${esc(n.date)}</span> ${esc(n.summary)} ${link(n.url, "nguồn")}${sumBtn(n.url)}</li>`).join("") + "</ul>";
 }
 
 // ------------------------------------------------------------------ tab Tin tức
@@ -49,7 +76,7 @@ function renderNews() {
   $("news-meta").textContent = days.length ? `${days.length} ngày · mới nhất ${days[0].date}` : "chưa có bản tin";
   $("news-list").innerHTML = days.length ? days.map((d) =>
     `<div class="news-day"><div class="date">${esc(d.date)}</div><div class="headline">${esc(d.headline)}</div>` +
-    (d.items || []).map((it) => `<div class="news-item"><b>${esc(it.title)}</b> ${esc(it.summary)}<br>${objLinks(it.objects)} ${it.url ? link(it.url, "nguồn") : ""}</div>`).join("") +
+    (d.items || []).map((it) => `<div class="news-item"><b>${esc(it.title)}</b> ${esc(it.summary)}<br>${objLinks(it.objects)} ${it.url ? link(it.url, "nguồn") : ""}${it.url ? sumBtn(it.url) : ""}</div>`).join("") +
     `<div class="muted small">${d.model ? `Tóm tắt bằng AI (${esc(d.model)}, GitHub Models), đã qua duyệt Pull Request.` : "Bản tin dạng liệt kê (không dùng AI)."}</div></div>`).join("")
     : `<p class="muted">Chưa có bản tin. Bản tin được tạo hằng ngày bởi GitHub Actions (scripts/09_daily_scan.py, 10_news_digest.py) và lên web sau khi chủ repo duyệt.</p>`;
   const L = data.updates && data.updates.latest;
@@ -63,10 +90,10 @@ function renderNews() {
         `${q.kind === "object" && !q.found ? ' <span class="muted">(không có trong dữ liệu web, chỉ tìm arXiv)</span>' : ""}<br>` +
         `<span class="muted small">${(q.planets || []).length} hành tinh NASA, ${(q.tois || []).length} TOI, ${q.papers.length} bài arXiv</span><br>` +
         objLinks((q.planets || []).map((p) => p.pl_name).slice(0, 12)) + objLinks((q.tois || []).map((t) => t.name).slice(0, 8)) +
-        q.papers.slice(0, 6).map((p) => `<div class="paper"><span class="muted">${esc(p.date)}</span> ${link(p.url, p.title)}</div>`).join("") + `</div>`).join("") : "");
+        q.papers.map((p) => `<div class="paper"><span class="muted">${esc(p.date || "")}${p.venue ? " · " + esc(p.venue) : ""}${p.cited_by != null ? ` · ${p.cited_by} trích dẫn` : ""}</span> ${link(p.url, p.title)}${sumBtn(p.id)}</div>`).join("") + `</div>`).join("") : "");
     const seen = new Set(), papers = [];
     for (const s of data.updates.history.slice().reverse()) for (const p of s.papers) if (!seen.has(p.id)) { seen.add(p.id); papers.push(p); }
-    $("papers-list").innerHTML = papers.length ? papers.map((p) => `<div class="paper"><span class="muted">${esc(p.date)}</span> ${link(p.url, p.title)}<br>` +
+    $("papers-list").innerHTML = papers.length ? papers.map((p) => `<div class="paper"><span class="muted">${esc(p.date)}</span> ${link(p.url, p.title)}${sumBtn(p.id)}<br>` +
       `<span class="muted small">${esc(p.authors.join(", "))}</span><br>${objLinks(p.objects)}</div>`).join("") : `<p class="muted">Chưa có.</p>`;
   } else {
     $("updates-list").innerHTML = $("papers-list").innerHTML = `<p class="muted">Chưa có lần quét nào.</p>`;
@@ -75,6 +102,23 @@ function renderNews() {
   const n = L ? L.new_planets.length + L.toi_new.length + L.toi_changed.length + L.papers.length : 0;
   $("news-badge").textContent = n ? String(n) : "";
   $("header-note").textContent = L ? `Quét gần nhất: ${L.date}` : "";
+}
+
+// ------------------------------------------------------------------ tab Đã xác nhận
+function renderConfirmed() {
+  const items = ((data.confirmed && data.confirmed.items) || []).slice().sort((a, b) => ((a.date || "") < (b.date || "") ? 1 : -1));
+  $("confirmed-meta").textContent = items.length ? `${items.length} kết quả` : "";
+  $("confirmed-badge").textContent = items.length ? String(items.length) : "";
+  $("confirmed-list").innerHTML = items.length ? items.map((c) =>
+    `<div class="confirmed-item"><h3>${esc(c.title_vi || c.title)}</h3>` +
+    `<div class="muted small">${esc(c.date || "")}${c.venue ? " · " + esc(c.venue) : ""} · ${link(c.url, c.title)}</div>` +
+    `<p>${esc(c.summary_vi || "")}</p>` +
+    `<div class="quote">Lần đầu: “${esc(c.first)}”</div><div class="quote">Đã xác nhận: “${esc(c.evidence)}”</div>` +
+    `${objLinks(c.objects)}<div class="muted small">Đề xuất ${esc(c.proposed || "")} bởi ${esc(c.model || "AI")}, đã được chủ repo duyệt.</div></div>`).join("")
+    : `<p class="muted">Chưa có kết quả nào. Đây là chủ ý: tab này chỉ nhận kết quả thật sự đã xác nhận và chưa từng có tiền lệ, ` +
+      `ví dụ hành tinh giống Trái Đất đầu tiên được xác nhận quanh sao giống Mặt Trời, hay khí quyển đầu tiên được xác nhận chắc chắn trên một hành tinh đá trong vùng có thể sống. ` +
+      `Các tuyên bố như DMS trên K2-18 b (~3σ, bị nhiều nhóm phản bác) sẽ không vào đây.</p>`;
+  bindObjLinks($("view-confirmed"));
 }
 
 // ------------------------------------------------------------------ trợ lý "Hỏi tình hình" (quy tắc, không AI)
@@ -192,6 +236,7 @@ function reply(q) {
 function initNews() {
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   renderNews();
+  renderConfirmed();
   $("chat-chips").innerHTML = CHIPS.map((c) => `<button type="button">${c}</button>`).join("");
   $("chat-chips").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { say(esc(b.textContent), "user"); say(reply(b.textContent)); }));
   $("chat-form").addEventListener("submit", (ev) => {
@@ -199,5 +244,6 @@ function initNews() {
     $("chat-input").value = ""; say(esc(q), "user"); say(reply(q));
   });
   say("Chào bạn! Mình là trợ lý của Bản đồ loại trừ. Hỏi mình về tình hình một thiên thể, vùng trời đang xem, hoặc tin mới hôm nay.");
-  if (new URLSearchParams(location.hash.slice(1)).get("tab") === "news") switchTab("news");
+  const tab = new URLSearchParams(location.hash.slice(1)).get("tab");
+  if (tab === "news" || tab === "confirmed") switchTab(tab);
 }

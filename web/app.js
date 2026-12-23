@@ -19,6 +19,7 @@ const state = {
 
 const LAYERS = [
   { id: "nss", label: "Gaia DR3+DR4: sao KHÔNG đơn (sao đôi, gia tốc, hệ nhiều sao)", color: "#4d74b0", on: true },
+  { id: "vari", label: "Gaia: sao CÓ THỂ biến quang (DR4 mật độ khi nhìn rộng; DR3 từng sao khi phóng to)", color: "#e0943a", on: true },
   { id: "untracked_faint", label: "Chưa được theo dõi nhưng mờ / không chắc (thiếu màu, RUWE cao, sao lùn trắng, G ≥ 12)", color: "#2f6b48", size: 1.5, on: false },
   { id: "untracked", label: "CHƯA được theo dõi: sao tin được, đủ sáng (≤ 50 pc, G < 12)", color: "#4fd17f", size: 3, on: true },
   { id: "gaia_dr3", label: "Gaia DR3: đồng hành ≥ 3 M_Jup / transit sâu", color: "#6fa8ff", size: 1.6, on: true },
@@ -49,8 +50,7 @@ const GOTO = [["Trường Kepler", 290.7, 44.5, 14], ["Kepler-452", null, null, 
 // ------------------------------------------------------------------ dữ liệu
 const data = {};          // json gốc theo nguồn
 const objs = {};          // theo lớp: { idx: [hàng], v: Float64Array(3n) }
-let sky = null, nssMeta = null, nssGrid = null;
-const nssTiles = new Map();  // "j_i" → {v: Float32Array, t: Uint8Array} | "loading"
+let sky = null;
 let searchIndex = [];
 
 function unit(ra, dec) {
@@ -73,7 +73,7 @@ async function loadJSON(name) {
 function col(src, name) { return data[src].cols.indexOf(name); }
 
 async function loadAll() {
-  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta", "updates", "news"];
+  const names = ["sky", "nasa", "koi", "toi", "gaia_dr4", "gaia_dr3", "seti", "refuted", "untracked", "meta", "updates", "news", "paper_summaries", "confirmed"];
   const res = await Promise.all(names.map((n) => loadJSON(n + ".json").catch(() => null)));
   names.forEach((n, i) => { data[n] = res[i]; });
   // lớp "Mới cập nhật" dựng từ lần quét gần nhất (scripts/09_daily_scan.py)
@@ -98,16 +98,8 @@ async function loadAll() {
   if (data.untracked) data.untracked.rows.forEach((r, i) => add(r[col("untracked", "sunlike")] ? "untracked_sun"
     : r[col("untracked", "flaws")] ? "untracked_faint" : "untracked", "untracked", r, i));
   data.upd.rows.forEach((r, i) => add("updates", "upd", r, i));
-  for (const l of LAYERS) if (l.id !== "nss") { objs[l.id] = pack(buckets[l.id]); l.count = objs[l.id].n; }
-  // sao không đơn
-  try {
-    nssMeta = await loadJSON("nss/index.json");
-    const buf = await (await fetch("data/nss/density_0p5deg.u16")).arrayBuffer();
-    const g = new Uint16Array(buf), cells = [];
-    for (let j = 0; j < 360; j++) for (let i = 0; i < 720; i++) { const c = g[j * 720 + i]; if (c) cells.push([i * 0.5 + 0.25, j * 0.5 - 90 + 0.25, c]); }
-    nssGrid = pack(cells); nssGrid.max = cells.reduce((m, c) => Math.max(m, c[2]), 1);  // không dùng Math.max(...): quá nhiều đối số
-    LAYER.nss.count = nssMeta.count;
-  } catch (e) { LAYER.nss.count = 0; LAYER.nss.missing = true; }
+  for (const l of LAYERS) if (!TILESETS[l.id]) { objs[l.id] = pack(buckets[l.id]); l.count = objs[l.id].n; }
+  await Promise.all(Object.keys(TILESETS).map(loadTileset));  // sao không đơn, sao có thể biến quang
   buildSearch();
 }
 
@@ -214,8 +206,8 @@ function draw() {
   if (show.gridAltAz) drawAltAzGrid();
   if (show.conLines && sky) drawConLines();
   if (show.stars && sky) drawStars(hideBelow);
-  if (LAYER.nss.on && nssGrid) drawNSS(hideBelow);
-  for (const l of LAYERS) if (l.id !== "nss" && l.on && objs[l.id]) drawLayer(l, hideBelow);
+  for (const id of Object.keys(TILESETS)) if (LAYER[id].on && TILESETS[id].grid) drawTiles(id, hideBelow);
+  for (const l of LAYERS) if (!TILESETS[l.id] && l.on && objs[l.id]) drawLayer(l, hideBelow);
   if (show.conNames && sky) drawConNames(hideBelow);
   if (show.labels) drawLabels(hideBelow);
   drawSelected();
@@ -343,23 +335,43 @@ function drawStarMark(x, y, r) {
 }
 
 const NSS_COLORS = ["#6f95d8", "#6f95d8", "#86a8e6", "#86a8e6", "#a9c2f0"];
-function drawNSS(hideBelow) {
+/** Bộ ô dữ liệu lớn (hàng triệu sao): lưới mật độ 0,5° khi nhìn rộng, từng sao (ô 5° nhị phân) khi thị trường < 10°. */
+const TILESETS = {
+  nss: { dir: "nss", gridFile: "density_0p5deg.u16", gridType: Uint16Array, gridColor: "#4d74b0", alpha: 0.45,
+         color: (t) => NSS_COLORS[t % 5] || "#4d74b0", tiles: new Map(), meta: null, grid: null },
+  vari: { dir: "vari", gridFile: "density_dr4_0p5deg.u32", gridType: Uint32Array, gridColor: "#e0943a", alpha: 0.35,
+          color: (t) => (t === 0 ? "#c98a4a" : t === 4 ? "#ffd27a" : "#ffb347"), tiles: new Map(), meta: null, grid: null },
+};
+
+async function loadTileset(id) {
+  const ts = TILESETS[id];
+  try {
+    ts.meta = await loadJSON(`${ts.dir}/index.json`);
+    const g = new ts.gridType(await (await fetch(`data/${ts.dir}/${ts.gridFile}`)).arrayBuffer()), cells = [];
+    for (let j = 0; j < 360; j++) for (let i = 0; i < 720; i++) { const c = g[j * 720 + i]; if (c) cells.push([i * 0.5 + 0.25, j * 0.5 - 90 + 0.25, c]); }
+    ts.grid = pack(cells); ts.grid.max = cells.reduce((m, c) => Math.max(m, c[2]), 1);  // không dùng Math.max(...): quá nhiều đối số
+    LAYER[id].count = ts.meta.count ?? ts.meta.count_dr4;
+  } catch (e) { LAYER[id].count = 0; LAYER[id].missing = true; }
+}
+
+function drawTiles(id, hideBelow) {
+  const ts = TILESETS[id];
   if (state.fov > 10) {  // nhìn rộng: lưới mật độ 0,5°
-    const v = nssGrid.v, cell = Math.max(1, 0.5 * DEG * K), lmax = Math.log(nssGrid.max + 1);
-    ctx.fillStyle = "#4d74b0";
-    for (let i = 0; i < nssGrid.n; i++) {
+    const v = ts.grid.v, cell = Math.max(1, 0.5 * DEG * K), lmax = Math.log(ts.grid.max + 1);
+    ctx.fillStyle = ts.gridColor;
+    for (let i = 0; i < ts.grid.n; i++) {
       const p = proj(v[3 * i], v[3 * i + 1], v[3 * i + 2]);
       if (!onScreen(p, cell) || (hideBelow && p[2] < 0)) continue;
       // độ đậm theo log số sao trong ô; ô thưa gần như trong suốt để không phủ kín trời
-      const f = Math.log(nssGrid.ref[i] + 1) / lmax;
-      ctx.globalAlpha = 0.45 * f * f;
+      const f = Math.log(ts.grid.ref[i] + 1) / lmax;
+      ctx.globalAlpha = ts.alpha * f * f;
       ctx.fillRect(p[0] - cell / 2, p[1] - cell / 2, cell, cell);
     }
     ctx.globalAlpha = 1;
     return;
   }
   // phóng to: tải các ô 5° quanh tâm nhìn, vẽ từng sao
-  const c = centerRaDec(), rad = state.fov * 0.75 + 4;
+  const nssMeta = ts.meta, nssTiles = ts.tiles, c = centerRaDec(), rad = state.fov * 0.75 + 4;
   const j0 = Math.max(0, Math.floor((c.dec - rad + 90) / 5)), j1 = Math.min(35, Math.floor((c.dec + rad + 90) / 5));
   const cosd = Math.max(0.05, Math.cos(Math.min(89, Math.abs(c.dec) + rad) * DEG));
   const span = Math.abs(c.dec) + rad > 85 ? 180 : rad / cosd;
@@ -368,32 +380,32 @@ function drawNSS(hideBelow) {
       const i = ((Math.floor(c.ra / 5) + di) % 72 + 72) % 72, key = `${j}_${i}`;
       if (!nssMeta.tiles[key]) continue;
       const tile = nssTiles.get(key);
-      if (!tile) { loadTile(j, i); continue; }
+      if (!tile) { loadTile(id, j, i); continue; }
       if (tile === "loading") continue;
       const v = tile.v, sz = state.fov < 1 ? 3.5 : 2.5;
       for (let n = 0; n < tile.n; n++) {
         const p = proj(v[3 * n], v[3 * n + 1], v[3 * n + 2]);
         if (!onScreen(p, 3) || (hideBelow && p[2] < 0)) continue;
-        ctx.fillStyle = NSS_COLORS[tile.t[n] % 5] || "#4d74b0";
+        ctx.fillStyle = ts.color(tile.t[n]);
         ctx.fillRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz);
-        picks.push([p[0], p[1], "nss", { key, n }, 0.5]);
+        picks.push([p[0], p[1], "tile", { set: id, key, n }, 0.5]);
       }
     }
   }
 }
 
-async function loadTile(j, i) {
-  const key = `${j}_${i}`; nssTiles.set(key, "loading");
+async function loadTile(id, j, i) {
+  const ts = TILESETS[id], key = `${j}_${i}`; ts.tiles.set(key, "loading");
   try {
-    const buf = await (await fetch(`data/nss/t${String(j).padStart(2, "0")}_${String(i).padStart(2, "0")}.bin`)).arrayBuffer();
-    const n = nssMeta.tiles[key], u = new Uint16Array(buf, 0, 2 * n), t = new Uint8Array(buf, 4 * n, n);
+    const buf = await (await fetch(`data/${ts.dir}/t${String(j).padStart(2, "0")}_${String(i).padStart(2, "0")}.bin`)).arrayBuffer();
+    const n = ts.meta.tiles[key], u = new Uint16Array(buf, 0, 2 * n), t = new Uint8Array(buf, 4 * n, n);
     const v = new Float32Array(3 * n), radec = new Float32Array(2 * n);
     for (let k = 0; k < n; k++) {
       const ra = i * 5 + u[2 * k] / 65535 * 5, dec = j * 5 - 90 + u[2 * k + 1] / 65535 * 5, w = unit(ra, dec);
       v[3 * k] = w[0]; v[3 * k + 1] = w[1]; v[3 * k + 2] = w[2]; radec[2 * k] = ra; radec[2 * k + 1] = dec;
     }
-    nssTiles.set(key, { v, t, n, radec });
-  } catch (e) { nssTiles.delete(key); }
+    ts.tiles.set(key, { v, t, n, radec });
+  } catch (e) { ts.tiles.delete(key); }
   state.dirty = true;
 }
 
@@ -405,7 +417,7 @@ function drawLabels(hideBelow) {
   // chấm của chính các vật thể cũng chiếm chỗ để nhãn không đè lên điểm
   const minRank = state.fov > 30 ? LAYERS.indexOf(LAYER.nasa_giant_hz) : state.fov > 8 ? LAYERS.indexOf(LAYER.nasa_no_hz)
                 : state.fov > 2 ? LAYERS.indexOf(LAYER.toi) : 0;
-  const order = picks.filter((p) => p[2] !== "star" && p[2] !== "nss" && LAYERS.indexOf(LAYER[p[2]]) >= minRank).sort((a, b) => b[4] - a[4]);
+  const order = picks.filter((p) => p[2] !== "star" && p[2] !== "tile" && LAYERS.indexOf(LAYER[p[2]]) >= minRank).sort((a, b) => b[4] - a[4]);
   ctx.font = "11px system-ui"; let n = 0;
   for (const p of order) {
     const l = LAYER[p[2]], ref = objRef(p[2], p[3]), text = nameOf(ref);
@@ -483,13 +495,13 @@ function updateStats() {
 // ------------------------------------------------------------------ vật thể, tên, thông tin
 function objRef(layer, i) {
   if (layer === "star") return { src: "star", i };
-  if (layer === "nss") return { src: "nss", key: i.key, n: i.n };
+  if (layer === "tile") return { src: "tile", set: i.set, key: i.key, n: i.n };
   return objs[layer].ref[i];
 }
 
 function nameOf(ref) {
   if (ref.src === "star") { const s = sky.stars[ref.i]; return s[5] || s[6] || `HIP ${s[4]}`; }
-  if (ref.src === "nss") return "Gaia: sao không đơn";
+  if (ref.src === "tile") return ref.set === "vari" ? "Gaia: sao có thể biến quang" : "Gaia: sao không đơn";
   const row = data[ref.src].rows[ref.i];
   if (ref.src === "koi") return row[2] ? `${row[0]} (${row[2]})` : row[0];
   if (ref.src === "gaia_dr4" || ref.src === "gaia_dr3") return row[col(ref.src, "known_system")] || `Gaia ${ref.src.slice(-3).toUpperCase()} ${row[0]}`;
@@ -500,7 +512,7 @@ function nameOf(ref) {
 /** Mọi tên của một vật thể (để khớp với bản tin / bài báo) */
 function namesForRef(ref) {
   if (ref.src === "star") { const s = sky.stars[ref.i]; return [s[5], s[6], `HIP ${s[4]}`].filter(Boolean); }
-  if (ref.src === "nss") return [];
+  if (ref.src === "tile") return [];
   const row = data[ref.src].rows[ref.i];
   if (ref.src === "nasa") return [row[0], ...row[row.length - 1].map((p) => p[0])];
   if (ref.src === "koi") return [row[0], row[2], "KOI-" + row[0].slice(1).split(".")[0].replace(/^0+/, "")].filter(Boolean);
@@ -510,7 +522,7 @@ function namesForRef(ref) {
 
 function radecOf(ref) {
   if (ref.src === "star") { const s = sky.stars[ref.i]; return { ra: s[0], dec: s[1] }; }
-  if (ref.src === "nss") { const t = nssTiles.get(ref.key); return { ra: t.radec[2 * ref.n], dec: t.radec[2 * ref.n + 1] }; }
+  if (ref.src === "tile") { const t = TILESETS[ref.set].tiles.get(ref.key); return { ra: t.radec[2 * ref.n], dec: t.radec[2 * ref.n + 1] }; }
   const row = data[ref.src].rows[ref.i];
   return { ra: row[col(ref.src, "ra")], dec: row[col(ref.src, "dec")] };
 }
@@ -569,8 +581,16 @@ function showInfo(ref) {
     html = `<h3>${esc(s[5] || s[6] || "HIP " + s[4])}</h3><div class="sub">Sao sáng (nền trời, không thuộc dữ liệu loại trừ)</div>` +
       tr([["Ký hiệu", s[6]], ["HIP", s[4]], ["HD", s[7]], ["Cấp sao V", nf(s[2], 2)], ["Chỉ số màu B−V", nf(s[3], 2)], ...pos]) +
       `<div class="links">${link(`https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+${s[4]}`, "SIMBAD")}${coordLinks(ra, dec).join("")}</div>`;
-  } else if (src === "nss") {
-    const t = nssTiles.get(ref.key), code = t.t[ref.n], table = nssMeta.tables[code % 5] || "Gaia NSS";
+  } else if (src === "tile" && ref.set === "vari") {
+    const ts = TILESETS.vari, code = ts.tiles.get(ref.key).t[ref.n], cls = ts.meta.classes[String(code)] || "chưa phân loại";
+    html = `<h3>Sao có thể biến quang (Gaia DR3)</h3><div class="sub">Kiểu biến quang (bộ phân loại Gaia): ${esc(cls)}</div>` +
+      why("Độ sáng thay đổi: không ổn định như Mặt Trời, và là nguồn tín hiệu giả hàng đầu khi săn hành tinh (transit giả, vận tốc xuyên tâm giả).") +
+      tr([...pos, ["Độ chính xác vị trí trong web", "≈ ±1′: suy từ ô HEALPix mã hóa trong source_id (bảng biến quang của Gaia không ghi tọa độ)"]]) +
+      `<div class="muted small">Từng sao chỉ có cho DR3 (${ts.meta.count_dr3.toLocaleString("vi-VN")} sao). DR4 có ${ts.meta.count_dr4.toLocaleString("vi-VN")} sao có thể biến quang, ` +
+      `quá lớn để đưa lên web nên chỉ hiện dạng mật độ khi nhìn rộng.</div>` +
+      `<div class="links">${link(`https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=I/358/vclassre&-c=${ra.toFixed(5)}%20${dec.toFixed(5)}&-c.rs=60`, "VizieR Gaia DR3 biến quang")}${coordLinks(ra, dec).join("")}</div>`;
+  } else if (src === "tile") {
+    const ts = TILESETS.nss, t = ts.tiles.get(ref.key), code = t.t[ref.n], table = ts.meta.tables[code % 5] || "Gaia NSS";
     html = `<h3>Sao không đơn (Gaia)</h3><div class="sub">${esc(table)}</div>` +
       why("Không phải sao đơn như Mặt Trời: Gaia đo được quỹ đạo hoặc gia tốc do một vật thể đồng hành (thường là sao) gây ra.") +
       tr([...pos, ["Độ chính xác vị trí trong web", code >= 5 ? "≈ ±1′: lời giải chỉ có quang phổ (sao đôi quang phổ), Gaia không ghi tọa độ trong bảng này; vị trí suy từ ô HEALPix mã hóa trong source_id"
@@ -660,6 +680,7 @@ function showInfo(ref) {
   }
   if (typeof newsSection === "function") html += newsSection(namesForRef(ref));
   $("info").innerHTML = html;
+  if (typeof bindSumButtons === "function") bindSumButtons($("info"));
   $("info").querySelectorAll(".xref").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); select({ src: a.dataset.src, i: +a.dataset.i }, false); }));
   state.dirty = true;
 }

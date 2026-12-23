@@ -12,6 +12,7 @@
     <nav class="tabs">
       <button class="tab active" data-tab="sky">Quan sát</button>
       <button class="tab" data-tab="news">Tin tức <span id="news-badge" class="badge"></span></button>
+      <button class="tab" data-tab="confirmed">Đã xác nhận <span id="confirmed-badge" class="badge gold"></span></button>
     </nav>
     <span class="header-note" id="header-note"></span>
   </header>
@@ -38,6 +39,23 @@
         <button type="submit">Gửi</button>
       </form>
       <div class="muted small">Trợ lý trả lời từ dữ liệu của web và bản tin hằng ngày (không gọi AI, không cần mạng ngoài).</div>
+    </div>
+  </div>
+
+  <!-- TAB ĐÃ XÁC NHẬN -->
+  <div class="app-container news-view" id="view-confirmed" hidden>
+    <div class="news-main">
+      <div class="news-toolbar">
+        <h2>Đã xác nhận: kết quả chưa từng có tiền lệ</h2>
+        <span class="muted small" id="confirmed-meta"></span>
+      </div>
+      <div class="criteria-box">
+        Một bài báo chỉ vào đây khi qua đủ 3 lớp lọc:
+        <b>(1)</b> đã qua bình duyệt (đăng tạp chí, hoặc bản arXiv ghi "accepted / published");
+        <b>(2)</b> chính tóm tắt bài nói đây là <b>lần đầu tiên</b> VÀ <b>đã xác nhận</b> (≥ 5σ, xác nhận độc lập; không phải "ứng viên", "gợi ý", "tạm thời"), kèm câu trích dẫn chứng có thật trong tóm tắt;
+        <b>(3)</b> chủ repo đã duyệt qua Pull Request.
+      </div>
+      <div id="confirmed-list"></div>
     </div>
   </div>
 

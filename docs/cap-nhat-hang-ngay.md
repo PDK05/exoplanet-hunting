@@ -51,6 +51,19 @@ hoặc `{"kind": "region", "ra": 346.62, "dec": -5.04, "radius_deg": 1.5}` (bán
 
 An toàn: script **chỉ đọc khối JSON này**, không đưa chữ tự do của issue cho AI. Vùng trời được truy vấn NASA bằng số (ô RA/Dec, tính khoảng cách góc trong Python); tên thiên thể chỉ dùng để tìm trên arXiv và trong dữ liệu web. Yêu cầu sai định dạng bị bỏ qua. Tối đa 10 yêu cầu mỗi ngày.
 
+## Nút "Tóm tắt" và bài báo cũ
+
+- Mỗi bài báo trên web có nút **Tóm tắt**: hiện tóm tắt tiếng Việt do GitHub Models viết sẵn trong lần quét (`web/data/paper_summaries.json`, 8 bài mỗi lần gọi, chỉ dựa trên tiêu đề và tóm tắt gốc). Bài chưa có thì hiện tóm tắt gốc.
+- Yêu cầu quét tìm bài báo **mọi thời điểm**: arXiv (mới nhất) + [OpenAlex](https://openalex.org) (miễn phí, không cần khóa): bài được trích dẫn nhiều nhất (thường là bài nền tảng) và bài mới nhất. Chỉ nhận bài có tên thiên thể trong tiêu đề hoặc tóm tắt, đăng tạp chí hoặc arXiv (loại Zenodo, OSF… chưa qua bình duyệt). Giới hạn: bài mà OpenAlex không có tóm tắt (vd. nhiều bài *Science*) và tiêu đề không nêu tên thì không tìm thấy.
+
+## Tab "Đã xác nhận"
+
+Chỉ dành cho kết quả **đã xác nhận và chưa từng có tiền lệ**. Ba lớp lọc:
+
+1. Lọc cứng: bài đã qua bình duyệt (OpenAlex: nguồn là tạp chí; arXiv: có `journal_ref` hoặc comment "accepted / published / in press").
+2. AI (nhiệt độ 0) chỉ chọn bài mà chính tóm tắt nói "lần đầu" VÀ "đã xác nhận" (≥ 5σ, xác nhận độc lập; loại "candidate, tentative, hint, possible, evidence for…"), kèm hai câu trích. Script kiểm tra hai câu trích **có thật trong tóm tắt**, không có thì loại.
+3. Đề xuất được ghi vào `web/data/confirmed.json` và liệt kê riêng trong Pull Request; chủ repo xóa mục không đạt trước khi merge.
+
 ## AI tóm tắt
 
 - GitHub Models qua `https://models.github.ai/inference/chat/completions`, token `GITHUB_TOKEN` của Actions với quyền `models: read`. Miễn phí, có giới hạn tốc độ.

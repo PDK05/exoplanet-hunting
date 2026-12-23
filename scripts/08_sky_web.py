@@ -146,6 +146,65 @@ def fetch_nss():
         df.to_csv(path, index=False)
 
 
+# Sao có thể biến quang (Gaia): DR3 từng sao (vari_summary + phân loại), DR4 chỉ mật độ (403 triệu sao, quá lớn cho web)
+VARI_CLASSES = {  # mã DR3 best_class_name → (số, tên tiếng Việt)
+    "ECL": (1, "sao đôi che nhau"), "ELL": (2, "sao đôi hình elip"), "RS": (3, "RS CVn (sao hoạt động từ trường)"),
+    "SOLAR_LIKE": (4, "biến quang kiểu Mặt Trời (vết sao, tự quay)"), "LPV": (5, "biến quang chu kỳ dài"), "RR": (6, "RR Lyrae"),
+    "CEP": (7, "Cepheid"), "DSCT|GDOR|SXPHE": (8, "dao động δ Scuti / γ Dor"), "YSO": (9, "sao trẻ (tiền dãy chính)"),
+    "S": (10, "biến quang thời gian ngắn"), "WD": (11, "sao lùn trắng biến quang"), "CV": (12, "sao biến quang tai biến"),
+    "BE|GCAS|SDOR|WR": (13, "sao nóng phát xạ (Be, γ Cas…)"), "SPB": (14, "dao động SPB"), "BCEP": (15, "dao động β Cep"),
+    "RCB": (16, "R CrB"), "SDB": (17, "sao lùn xanh dưới"), "AGN": (18, "nhân thiên hà hoạt động (không phải sao)"),
+    "MICROLENSING": (19, "vi thấu kính hấp dẫn"), "EP": (20, "transit hành tinh"),
+}
+SID_MAX = 6917528997577384320  # source_id lớn nhất có thể (12·4¹² ô HEALPix mức 12 × 2³⁵)
+
+
+def fetch_vari():
+    from concurrent.futures import ThreadPoolExecutor
+    (CACHE / "vari").mkdir(parents=True, exist_ok=True)
+
+    def run(q, label):
+        for attempt in range(5):
+            try:
+                return gaia_async(q)
+            except Exception as exc:
+                print(f"  {label} lỗi {exc.__class__.__name__}, thử lại", flush=True); time.sleep(30 * (attempt + 1))
+        raise SystemExit(f"Không tải được {label}")
+
+    jobs = [  # (tệp, câu truy vấn có {a} {b} = dải source_id, số phần, bảng để đếm kiểm tra)
+        ("dr3_vari.csv.gz", "SELECT s.source_id, c.best_class_name FROM gaiadr3.vari_summary AS s LEFT JOIN gaiadr3.vari_classifier_result AS c "
+                            "ON c.source_id = s.source_id WHERE s.source_id >= {a} AND s.source_id < {b}", 240, "gaiadr3.vari_summary"),
+        ("dr4_vari_hpx7.csv.gz", "SELECT GAIA_HEALPIX_INDEX(7, source_id) AS hpx, COUNT(*) AS n FROM gaiadr4.vari_summary "
+                                 "WHERE source_id >= {a} AND source_id < {b} GROUP BY hpx", 200, "gaiadr4.vari_summary"),
+    ]
+    for name, tpl, n, table in jobs:
+        path = CACHE / "vari" / name
+        if path.exists():
+            continue
+        t0 = time.time()
+        qs = [(tpl.format(a=SID_MAX * k // n, b=SID_MAX * (k + 1) // n), f"{name} [{k + 1}/{n}]") for k in range(n)]
+        with ThreadPoolExecutor(2) as pool:
+            parts = list(pool.map(lambda x: run(*x), qs))
+        df = pd.concat(parts)
+        expect = pd.read_csv(io.StringIO(gaia(f"SELECT COUNT(*) AS n FROM {table}")())).n.iloc[0]
+        got = df.n.sum() if "n" in df else df.source_id.nunique()
+        if "hpx" in df:
+            df = df.groupby("hpx", as_index=False).n.sum()  # ô bị cắt giữa hai phần: cộng lại
+        print(f"  {name}: {got:,} sao (Gaia đếm {expect:,}), {time.time() - t0:.0f}s", flush=True)
+        if got < 0.999 * expect:
+            raise SystemExit(f"{name}: thiếu dữ liệu ({got:,} / {expect:,}), không ghi tệp")
+        df.to_csv(path, index=False)
+    # cờ biến quang cho các sao trong 50 pc (lọc danh sách "chưa được theo dõi")
+    path = CACHE / "vari" / "vari_50pc.csv"
+    if not path.exists():
+        a = gaia_async("SELECT g.source_id FROM gaiadr3.gaia_source AS g WHERE g.parallax > 20 AND g.phot_variable_flag = 'VARIABLE'")
+        b = gaia_async("SELECT v.source_id FROM gaiadr4.vari_summary AS v JOIN gaiadr4.gaia_source AS g ON g.source_id = v.source_id "
+                       "WHERE g.parallax > 20")
+        a["release"] = "DR3"; b["release"] = "DR4"
+        pd.concat([a, b]).to_csv(path, index=False)
+        print(f"  biến quang trong 50 pc: DR3 {len(a):,}, DR4 {len(b):,}", flush=True)
+
+
 def fetch_all(with_nss):
     CACHE.mkdir(parents=True, exist_ok=True)
     p = {}
@@ -194,6 +253,7 @@ def fetch_all(with_nss):
         "JOIN gaiadr3.gaia_source AS g ON h.source_id = g.source_id WHERE g.parallax > 20").to_csv(index=False))
     if with_nss:
         fetch_nss()
+        fetch_vari()
     return p
 
 
@@ -477,6 +537,8 @@ def build_untracked(p, layers):
     nss_ids = set()
     for f in (CACHE / "nss").glob("*.csv.gz"):
         nss_ids |= set(pd.read_csv(f, usecols=["source_id"]).source_id)
+    vari_path = CACHE / "vari" / "vari_50pc.csv"  # sao có cờ biến quang (Gaia DR3 phot_variable_flag, DR4 vari_summary)
+    vari_ids = set(pd.read_csv(vari_path).source_id) if vari_path.exists() else set()
     rows, stats = [], {}
     for i, q in enumerate(g.itertuples()):
         why_tracked = tracked.get(i, [])
@@ -499,6 +561,9 @@ def build_untracked(p, layers):
         if pd.notna(q.ruwe) and q.ruwe >= 1.4: flaws.append(f"RUWE {q.ruwe:.1f} ≥ 1,4 (đo kém hoặc có đồng hành)")
         if kind == "sao lùn trắng": flaws.append("sao lùn trắng")
         if pd.isna(q.phot_g_mean_mag) or q.phot_g_mean_mag >= 12: flaws.append("quá mờ để đo vận tốc xuyên tâm (G ≥ 12)")
+        if q.source_id in vari_ids:
+            flaws.append("có thể biến quang (Gaia): không ổn định như Mặt Trời, dễ tạo tín hiệu giả")
+            sunlike = 0
         rows.append([str(q.source_id), r(q.ra, 5), r(q.dec, 5), r(dist, 2), r(q.phot_g_mean_mag, 2), r(q.bp_rp, 3), r(abs_g, 2),
                      r(q.ruwe, 2), r(q.teff_gspphot, 0), kind, f"HIP {h_id}" if h_id else None, "; ".join(flaws) or None, sunlike])
     print(f"  sao trong 50 pc: {len(g):,}; chưa được theo dõi: {len(rows):,}; trong đó giống Mặt Trời: {sum(x[-1] for x in rows):,}", flush=True)
@@ -539,6 +604,53 @@ def build_sky(p):
     return {"con_lines": con_lines, "con_names": con_names, "stars": st, "milky_way": milky}
 
 
+def density_grid(ra, dec, weights=None):
+    """Lưới đếm 0,5° × 0,5° (360 hàng Dec × 720 cột RA)."""
+    gi = np.clip((np.asarray(ra) % 360 / 0.5).astype(int), 0, 719); gj = np.clip(((np.asarray(dec) + 90) / 0.5).astype(int), 0, 359)
+    grid = np.zeros((360, 720), np.uint64); np.add.at(grid, (gj, gi), 1 if weights is None else np.asarray(weights, np.uint64))
+    return grid
+
+
+def write_tiles(ra, dec, typ, folder):
+    """Ô 5° × 5°: mỗi sao 4 byte (uint16 lệch RA, uint16 lệch Dec trong ô) + 1 byte mã loại. Trả {"j_i": số sao}."""
+    ti = (ra // 5).astype(int); tj = ((dec + 90) // 5).astype(int)
+    order = np.lexsort((ti, tj)); ra, dec, typ, ti, tj = ra[order], dec[order], typ[order], ti[order], tj[order]
+    key = tj * 72 + ti
+    idx = {}
+    bounds = np.flatnonzero(np.diff(key)) + 1
+    for s0, s1 in zip(np.r_[0, bounds], np.r_[bounds, len(key)]):
+        i, j = int(ti[s0]), int(tj[s0])
+        x = np.round((ra[s0:s1] - i * 5) / 5 * 65535).astype("<u2")
+        y = np.round((dec[s0:s1] + 90 - j * 5) / 5 * 65535).astype("<u2")
+        buf = np.empty((s1 - s0, 2), "<u2"); buf[:, 0] = x; buf[:, 1] = y
+        (folder / f"t{j:02d}_{i:02d}.bin").write_bytes(buf.tobytes() + typ[s0:s1].tobytes())
+        idx[f"{j}_{i}"] = int(s1 - s0)
+    return idx
+
+
+def build_vari(out_dir):
+    """Sao có thể biến quang: DR3 từng sao (vị trí suy từ source_id, sai số ~1′; mã kiểu biến quang), DR4 lưới mật độ."""
+    from astropy_healpix import HEALPix
+    f3, f4 = CACHE / "vari" / "dr3_vari.csv.gz", CACHE / "vari" / "dr4_vari_hpx7.csv.gz"
+    if not (f3.exists() and f4.exists()):
+        print("  (chưa có dữ liệu biến quang, bỏ qua)"); return None
+    folder = out_dir / "vari"; folder.mkdir(parents=True, exist_ok=True)
+    d3 = pd.read_csv(f3).drop_duplicates("source_id")
+    lon, lat = HEALPix(nside=2**12, order="nested").healpix_to_lonlat(d3.source_id.to_numpy(np.int64) >> 35)
+    code = d3.best_class_name.map(lambda c: VARI_CLASSES.get(c, (0, ""))[0] if isinstance(c, str) else 0).to_numpy(np.uint8)
+    ra, dec = lon.deg % 360, np.clip(lat.deg, -90, 89.99999)
+    idx = write_tiles(ra, dec, code, folder)
+    d4 = pd.read_csv(f4)
+    l4, b4 = HEALPix(nside=2**7, order="nested").healpix_to_lonlat(d4.hpx.to_numpy(np.int64))
+    grid = density_grid(l4.deg, b4.deg, d4.n.to_numpy())
+    grid.astype("<u4").tofile(folder / "density_dr4_0p5deg.u32")
+    meta = {"count_dr3": int(len(d3)), "count_dr4": int(d4.n.sum()), "tiles": idx, "tile_deg": 5, "grid_deg": 0.5,
+            "classes": {str(v[0]): v[1] for v in VARI_CLASSES.values()} | {"0": "chưa phân loại"},
+            "by_class": {VARI_CLASSES.get(k, (0, "chưa phân loại"))[1]: int(n) for k, n in d3.best_class_name.fillna("?").value_counts().items()}}
+    (folder / "index.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    return meta
+
+
 def build_nss(known, out_dir):
     """Lưới mật độ 0,5° (cho lúc nhìn rộng) + ô 5°×5° nhị phân: mỗi sao 4 byte (uint16 lệch RA, uint16 lệch Dec trong ô)
     + 1 byte loại (mã bảng 0–4, cộng 5 nếu vị trí chỉ suy từ source_id, sai số ~1′). Không giữ source_id để web nhẹ."""
@@ -552,24 +664,9 @@ def build_nss(known, out_dir):
     df = pd.concat(parts).drop_duplicates("source_id")
     df = df[~df.source_id.isin(known)]
     ra = df.ra.to_numpy() % 360; dec = np.clip(df.dec.to_numpy(), -90, 89.99999); typ = df.t.to_numpy().astype(np.uint8)
-    # lưới mật độ 0,5°
-    gi = (ra / 0.5).astype(int); gj = ((dec + 90) / 0.5).astype(int)
-    grid = np.zeros((360, 720), np.uint32); np.add.at(grid, (gj, gi), 1)
     (out_dir / "nss").mkdir(parents=True, exist_ok=True)
-    np.minimum(grid, 65535).astype("<u2").tofile(out_dir / "nss" / "density_0p5deg.u16")
-    # ô 5°
-    ti = (ra // 5).astype(int); tj = ((dec + 90) // 5).astype(int)
-    order = np.lexsort((ti, tj)); ra, dec, typ, ti, tj = ra[order], dec[order], typ[order], ti[order], tj[order]
-    key = tj * 72 + ti
-    idx = {}
-    bounds = np.flatnonzero(np.diff(key)) + 1
-    for s0, s1 in zip(np.r_[0, bounds], np.r_[bounds, len(key)]):
-        i, j = int(ti[s0]), int(tj[s0])
-        x = np.round((ra[s0:s1] - i * 5) / 5 * 65535).astype("<u2")
-        y = np.round((dec[s0:s1] + 90 - j * 5) / 5 * 65535).astype("<u2")
-        buf = np.empty((s1 - s0, 2), "<u2"); buf[:, 0] = x; buf[:, 1] = y
-        (out_dir / "nss" / f"t{j:02d}_{i:02d}.bin").write_bytes(buf.tobytes() + typ[s0:s1].tobytes())
-        idx[f"{j}_{i}"] = int(s1 - s0)
+    np.minimum(density_grid(ra, dec), 65535).astype("<u2").tofile(out_dir / "nss" / "density_0p5deg.u16")
+    idx = write_tiles(ra, dec, typ, out_dir / "nss")
     meta = {"count": int(len(df)), "tables": [label for _, _, label in files], "tile_deg": 5, "grid_deg": 0.5, "tiles": idx,
             "by_table": {label: int((df.t % 5 == code).sum()) for _, code, label in files}, "approx": int((df.t >= 5).sum())}
     (out_dir / "nss" / "index.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
@@ -599,6 +696,9 @@ def main():
     print("3. Sao không đơn (Gaia NSS)", flush=True)
     nss = None if args.no_nss else build_nss(known, OUT)
     if nss: print(f"  {nss['count']:,} sao, {len(nss['tiles'])} ô", flush=True)
+    print("4. Sao có thể biến quang (Gaia)", flush=True)
+    vari = None if args.no_nss else build_vari(OUT)
+    if vari: print(f"  DR3 {vari['count_dr3']:,} sao ({len(vari['tiles'])} ô), DR4 mật độ {vari['count_dr4']:,} sao", flush=True)
     passed = sum(pl[-1] == "ĐẠT tiêu chí" for h in layers["nasa"]["rows"] for pl in h[-1])
     passed += sum(row[-1] == "ĐẠT tiêu chí" for k in ("koi", "toi") for row in layers[k]["rows"])
     meta = {"built": time.strftime("%Y-%m-%d %H:%M"), "criteria": SUNLIKE, "passed": passed,

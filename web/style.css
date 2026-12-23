@@ -37,6 +37,11 @@ body {
 .tab.active { color: #fff; border-bottom-color: #7dff8a; }
 .badge { background: #ff7df0; color: #111; border-radius: 9px; font-size: 11px; padding: 0 6px; margin-left: 4px; font-weight: 700; }
 .badge:empty { display: none; }
+.badge.gold { background: #ffe14d; }
+.criteria-box { font-size: 13px; line-height: 1.6; color: #ccc; border: 1px solid #4a4020; background: #1f1c12; padding: 8px 12px; margin-bottom: 14px; }
+.confirmed-item { border: 1px solid #5a4d1a; border-left: 4px solid #ffe14d; background: #1d1b14; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
+.confirmed-item h3 { font-size: 15px; margin-bottom: 3px; color: #ffe14d; }
+.confirmed-item .quote { color: #bbb; font-style: italic; border-left: 2px solid #555; padding-left: 8px; margin: 4px 0; }
 .header-note { margin-left: auto; color: #888; font-size: 12px; }
 [hidden] { display: none !important; }
 
@@ -65,6 +70,8 @@ body {
 .news-main a, .chat-log a { color: #8ab4ff; }
 .upd-row { font-size: 13px; padding: 3px 0; }
 .paper { font-size: 13px; padding: 6px 0; border-top: 1px solid #262626; }
+.sum-btn { font-size: 11px; padding: 1px 7px; margin-left: 6px; border-color: #4f7a5c; color: #9fe8b4; }
+.sum-box { margin: 5px 0 2px; padding: 6px 9px; background: #1a221d; border-left: 3px solid #7dff8a; font-size: 13px; line-height: 1.5; }
 
 /* CHAT */
 .chat-panel { width: 400px; }
