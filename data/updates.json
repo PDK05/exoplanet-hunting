@@ -1,0 +1,558 @@
+{
+ "latest": {
+  "date": "2026-12-23",
+  "scanned_at": "2026-12-23T13:22+00:00",
+  "counts": {
+   "nasa_planets": 6488,
+   "toi": 8183
+  },
+  "new_planets": [],
+  "toi_new": [],
+  "toi_changed": [],
+  "papers": [
+   {
+    "id": "2612.37523v1",
+    "title": "Prospects for Exoplanet Atmospheric Characterization with the Proposed 13.7 m National Large Optical-Infrared Telescope (NLOT)",
+    "date": "2026-12-22",
+    "authors": [
+     "Spandan Dash",
+     "Dwaipayan Dubey",
+     "Liton Majumdar"
+    ],
+    "url": "http://arxiv.org/abs/2612.37523v1",
+    "objects": [
+     "HAT-P-11 b",
+     "WASP-76 b",
+     "WASP-77 A b"
+    ],
+    "abstract": "The proposed 13.7 m National Large Optical--Infrared Telescope (NLOT) at Hanle, India, would be the largest optical-infrared telescope in the Eastern Hemisphere, filling a geographical gap in high-resolution cross-correlation spectroscopy (HRCCS) of exoplanet atmospheres. We present nlotsim, a fast, open-source optimistic detectability calculator, and use it to predict which confirmed exoplanets are accessible to a near-infrared échelle spectrograph ($R = 60{,}000$, 5% throughput) on NLOT. Of 6451 confirmed planets, 5308 are observable below airmass 2 from Hanle; 3600 have at least one observa"
+   },
+   {
+    "id": "2612.36800v1",
+    "title": "How Precisely Must We Observe to Use Haze as an Atmospheric Diagnostic",
+    "date": "2026-12-22",
+    "authors": [
+     "Haixin Li",
+     "Chao He",
+     "Sai Wang",
+     "Zhengbo Yang",
+     "Yingjian Wang",
+     "Xiao'ou Luo"
+    ],
+    "url": "http://arxiv.org/abs/2612.36800v1",
+    "objects": [
+     "TRAPPIST-1 e"
+    ],
+    "abstract": "Photochemical hazes are expected to be widespread in terrestrial exoplanet atmospheres and can strongly influence their observability.However the wavelength dependent optical behavior of such particles remains poorly mapped across terrestrial relevant atmospheric regimes limiting the interpretation of observed spectra.Here we derive the optical constants of haze analogues formed in H2O and N2dominated secondary atmospheres and implement them into forward models to quantify their effects on transit spectra.Benchmarking them against independent laboratory datasets shows that within a given compo"
+   },
+   {
+    "id": "2612.35886v1",
+    "title": "Molecular escape from sub-Neptune atmospheres constrained by JWST and He I 10830 A",
+    "date": "2026-12-21",
+    "authors": [
+     "Anna Ruth Taylor",
+     "Tommi T. Koskinen",
+     "Chenliang Huang",
+     "Panayotis Lavvas"
+    ],
+    "url": "http://arxiv.org/abs/2612.35886v1",
+    "objects": [
+     "GJ 1214 b",
+     "GJ 3090 b",
+     "GJ 3470 b"
+    ],
+    "abstract": "Sub-Neptunes orbiting M dwarfs are increasingly found to host metal-enriched, water-bearing atmospheres, in which molecules can survive to the low pressures where an escaping wind is launched. We present hydrodynamic escape simulations for three M-dwarf sub-Neptunes, GJ 1214b, GJ 3470b, and GJ 3090b, which include an updated ion-molecule water chemistry network and infrared radiative cooling from H2O, OH, OH+, and H3O+. Lower boundary conditions are set from self-consistent photochemical models of the lower and middle atmosphere at metallicities of 2000x solar (GJ 1214b) and 200x solar (GJ 347"
+   },
+   {
+    "id": "2612.35361v1",
+    "title": "JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b",
+    "date": "2026-12-21",
+    "authors": [
+     "Anna Gagnebin",
+     "Natasha E. Batalha",
+     "Tyler A. Gordon",
+     "Nicole L. Wallack",
+     "Natalie M. Batalha",
+     "Artyom Aguichine"
+    ],
+    "url": "http://arxiv.org/abs/2612.35361v1",
+    "objects": [
+     "HD 15337 b",
+     "HD 15337 c",
+     "TOI-402"
+    ],
+    "abstract": "We present a 2.87-5.14 $μ$m JWST NIRSpec/G395H transmission spectrum of the 1.77 R$_{\\oplus}$, 6.5 M$_{\\oplus}$, Teq = 1006 K super-Earth HD 15337 b (also known as TOI-402.01). This planet is located in a multiplanet system around a bright (V = 9) K1 star. Using the reduction pipelines ExoTiC-JEDI and Eureka!, we extract a spectrum at a resolution of ~30 pixels/bin, which results in 42 bins for NRS1 and 67 bins for NRS2, both with widths ~0.2 $μ$m. This corresponds to a median resolution of R ~ 160 for NRS1 and R ~ 220 for NRS2 with a median transit depth precision of ~31 ppm. The spectrum is "
+   },
+   {
+    "id": "2612.31440v1",
+    "title": "Comparing the Standards of Evidence for Recent Life Detection Claims",
+    "date": "2026-12-18",
+    "authors": [
+     "Jacob Haqq-Misra"
+    ],
+    "url": "http://arxiv.org/abs/2612.31440v1",
+    "objects": [
+     "K2-18 b"
+    ],
+    "abstract": "This paper applies the five questions of the standards of evidence framework developed by Meadows et al. (2022) to eleven biosignature and technosignature claims made between 1906 and 2024. None of the eleven claims has ruled out abiotic sources or been supported by independent lines of evidence. Only the canals of Mars, the radio signal BLC-1, and several Dyson sphere candidates have been refuted, in each case because the signal was inauthentic or misidentified rather than through a test of the hypothesis that life produced it. The other eight claims remain open: five are testable with furthe"
+   },
+   {
+    "id": "2612.30673v1",
+    "title": "Tracking advanced planetary systems (TAPAS) with HARPS-N IX. On the number of planets orbiting HD 102272",
+    "date": "2026-12-18",
+    "authors": [
+     "A. Niedzielski",
+     "D. Srivastava",
+     "S. Ali",
+     "A. Wolszczan",
+     "E. Villaver"
+    ],
+    "url": "http://arxiv.org/abs/2612.30673v1",
+    "objects": [
+     "HD 102272",
+     "HD 102272 b"
+    ],
+    "abstract": "The aim of this paper is to present an updated, in-depth radial-velocity (RV) analysis and dynamical orbital solutions for the solar-mass, low-metallicity, evolved star HD 102272. The star was previously reported to host at least one planet, HD 102272 b, in a 128.5 d orbit. This work is based on precise RV measurements spanning over 15 years that were collected with the Hobby--Eberly Telescope High Resolution Spectrograph (HRS) and the High Accuracy Radial velocity Planet Searcher (HARPS) at the 3.6 m telescope of the European Southern Observatory at La Silla. We employed rebound to investigat"
+   },
+   {
+    "id": "2612.29777v1",
+    "title": "Mitigating stellar activity to characterise Earth-Sized exoplanets",
+    "date": "2026-12-17",
+    "authors": [
+     "José Rodrigues"
+    ],
+    "url": "http://arxiv.org/abs/2612.29777v1",
+    "objects": [
+     "HD 23472",
+     "TOI-469",
+     "TOI-512 b"
+    ],
+    "abstract": "Understanding the formation and evolution of planetary systems is one of the central goals of exoplanet research, and the models are built on constraints drawn from observations. Exoplanets are typically characterised by measuring their radius through photometry, their mass through radial velocities, and then combining the two to infer their bulk density. Despite the spectacular gains in instrumental precision over the last decades, Earth-sized planets remain challenging to detect and to characterise. The main obstacle is no longer the instrument but the star. Signals of stellar origin, called"
+   },
+   {
+    "id": "2612.29605v1",
+    "title": "Atmospheric Characterization of TRAPPIST-1 h and its Active Host Star with JWST/NIRSpec-PRISM",
+    "date": "2026-12-17",
+    "authors": [
+     "Sarah Peacock",
+     "Zafar Rustamkulov",
+     "Sarah E. Moran",
+     "Kristin S. Sotzen",
+     "Ryan J. MacDonald",
+     "Jacob Lustig-Yaeger"
+    ],
+    "url": "http://arxiv.org/abs/2612.29605v1",
+    "objects": [
+     "TRAPPIST-1",
+     "TRAPPIST-1 b",
+     "TRAPPIST-1 h"
+    ],
+    "abstract": "We present ultra-precise JWST/NIRSpec-PRISM transit spectroscopy of the terrestrial exoplanets TRAPPIST-1 b and h, together with a comprehensive characterization of their variable ultracool dwarf host star. Two transits of TRAPPIST-1 h, separated by 150 days, yield markedly different transmission spectra. The second visit included a bright flare with a possible post-flare quasi-periodic pulsation and a simultaneous transit of planet b. Joint spectral--light-curve modeling of both visits constrains the planetary transits, stellar limb darkening, flare emission, and instrumental systematics. For"
+   },
+   {
+    "id": "2612.29542v1",
+    "title": "On the Detectability of Planetary Shape Distortions with Shadow Imaging",
+    "date": "2026-12-17",
+    "authors": [
+     "Genevieve Pereira",
+     "Isabel Angelo",
+     "Vishal Gajjar",
+     "Emily Sandford"
+    ],
+    "url": "http://arxiv.org/abs/2612.29542v1",
+    "objects": [
+     "WASP-103 b",
+     "WASP-107 b",
+     "WASP-12 b"
+    ],
+    "abstract": "Transit light curves present an exciting opportunity to search for anomalous transiting objects and potential Dyson structure candidates, which may manifest as unusual non-spherical transit phenomena. Shadow imaging provides a promising approach to recover shape information of transiting objects by attempting to reconstruct a two-dimensional opacity maps of their silhouettes from their one-dimensional light curve without requiring strong assumptions about their shapes in advance. In this analysis, we tested the performance of shadow imaging on tidally distorted exoplanets, whose shapes have be"
+   },
+   {
+    "id": "2612.29439v1",
+    "title": "The Roasting Marshmallows Program with IGRINS on Gemini South VII: A New Avenue for Probing Na in Ultra-hot Exoplanets",
+    "date": "2026-12-17",
+    "authors": [
+     "Stefan Pelletier",
+     "David Ehrenreich",
+     "Michael R. Line",
+     "Valentina Vaulato",
+     "Matteo Brogi",
+     "Krishna Kanumalla"
+    ],
+    "url": "http://arxiv.org/abs/2612.29439v1",
+    "objects": [
+     "K2-166",
+     "WASP-121",
+     "WASP-121 b",
+     "WASP-189"
+    ],
+    "abstract": "Characterisations of sodium (Na) in exoplanets are nearly synonymous with transit spectroscopy of the 589\\,nm doublet. Meanwhile in thermal emission, the lower planet-to-star flux contrast in the optical makes the doublet challenging to probe. At higher temperatures, however, additional atomic transitions become accessible in the near-infrared where the flux contrast is more favourable. To investigate the feasibility of detecting Na in exoplanetary atmospheres via emission spectroscopy in the near-infrared. We analyse previously published IGRINS dayside observations of the hot giant exoplanets"
+   },
+   {
+    "id": "2612.27952v1",
+    "title": "Exploring chemical inhomogeneities in the atmosphere of KELT-20 b with high-resolution spectroscopy",
+    "date": "2026-12-17",
+    "authors": [
+     "Luke Finnerty",
+     "Emily Rauscher",
+     "Michael P. Fitzgerald",
+     "Marshall C. Johnson",
+     "Ji Wang"
+    ],
+    "url": "http://arxiv.org/abs/2612.27952v1",
+    "objects": [
+     "KELT-20 b"
+    ],
+    "abstract": "Ultra-hot Jupiters (UHJs) are the hottest known exoplanets, with dayside temperatures approaching those of K-type stars. These extreme temperatures lead to dayside dissociation of molecules and ionization of transition metals, resulting in significant changes in the expected composition with longitude if thermochemical equilibrium is assumed. The dissociation of H$_2$O to OH on the dayside of UHJs is a particularly important example of this, as assumptions about dissociation will strongly impact inferences for C/O ratio and bulk composition. Previous works have reported kinematic offsets betwe"
+   },
+   {
+    "id": "2612.27803v2",
+    "title": "Limb Darkening of 18 TESS Solar-like Oscillators with CHARA Interferometry",
+    "date": "2026-12-17",
+    "authors": [
+     "Arnab Chowhan",
+     "Timothy R. Bedding",
+     "Daniel Huber",
+     "Narsireddy Anugu",
+     "Timothy R. White",
+     "J. M. Joel Ong"
+    ],
+    "url": "http://arxiv.org/abs/2612.27803v2",
+    "objects": [
+     "HD 219134"
+    ],
+    "abstract": "Limb darkening (LD) describes the centre-to-limb variation of the intensity across a stellar disc. It is important when measuring stellar angular diameters and for exoplanet transits and is generally inferred from atmospheric models. However, there are several reports that model predictions disagree with observations. Using PAVO at the CHARA Array, we measure visibilities beyond the first null for 18 TESS solar-like oscillators, constraining the LD and angular diameters independently of atmospheric models. We find that 3D STAGGER models systematically predict stronger LD than observed in both "
+   },
+   {
+    "id": "2612.27749v1",
+    "title": "JWST/MIRI Coronagraphy Reveals a Complex M-dwarf System: an Eccentric Warm Jupiter and Benchmark Binary Brown-Dwarf Pair Orbiting HIP 79431",
+    "date": "2026-12-17",
+    "authors": [
+     "Marvin Morgan",
+     "Brendan P. Bowler",
+     "Kyle Franson",
+     "Lillian Jiang",
+     "Jerry W. Xuan",
+     "Adina D. Feinstein"
+    ],
+    "url": "http://arxiv.org/abs/2612.27749v1",
+    "objects": [
+     "HIP 79431"
+    ],
+    "abstract": "HIP 79431 is a nearby (14.58 pc), metal-rich ([Fe/H] = +0.4 dex) M3V dwarf hosting an eccentric ($e\\approx0.27$) warm Jupiter at 0.35 AU. Long-baseline Keck/HIRES radial velocities and Hipparcos--Gaia DR4 proper-motion measurements reveal radial and tangential accelerations indicative of a longer-period companion inducing reflex motion in the host star. We present the discovery of HIP 79431 Bab, a binary brown dwarf companion initially detected with JWST/MIRI (GO 9091) in the F1065C and F1550C filters at a projected separation of $\\approx$2\" ($\\approx$30 AU). Follow-up Keck/NIRC2 imaging resol"
+   },
+   {
+    "id": "2612.27513v1",
+    "title": "HAT-P-11b with NIRSpec/G395H: A Warm Neptune with CO2, Aerosols, and No Evidence for Sulphur Photochemistry",
+    "date": "2026-12-16",
+    "authors": [
+     "Lili Alderson",
+     "Charlotte Fairman",
+     "Sarah E. Moran",
+     "Skylar S. Larsen",
+     "Eva-Maria Ahrer",
+     "Michael Radica"
+    ],
+    "url": "http://arxiv.org/abs/2612.27513v1",
+    "objects": [
+     "HAT-P-11 b"
+    ],
+    "abstract": "We present two JWST NIRSpec/G395H transit observations of the ~800K, 0.45RJ, 0.08MJ exo-Neptune HAT-P-11b, which was previously observed to have an anomalously low metallicity for its mass. We refine the orbital parameters of HAT-P-11b using TESS data to inform our JWST reductions, resulting in a 2.8-5.2um transmission spectrum with a median transit depth uncertainty of 50ppm across three independent reductions. Across both visits, we see increased absorption at 4.4um, corresponding to CO2, but not at 4.05 micron, which would correspond to SO2. We interpret our transmission spectrum with POSEI"
+   },
+   {
+    "id": "2612.27503v1",
+    "title": "First-Order Geophysical Modeling of Core Size, Mantle Lithology, and Magnetospheric Shielding for Selected Rocky Exoplanets",
+    "date": "2026-12-16",
+    "authors": [
+     "Roger Hart"
+    ],
+    "url": "http://arxiv.org/abs/2612.27503v1",
+    "objects": [
+     "Kepler-442 b",
+     "LHS 1140 b",
+     "TRAPPIST-1 e"
+    ],
+    "abstract": "Terrestrial exoplanets are exciting cases of geophysical modeling, primarily for their aspects of being fringe cases and for habitability. A rocky planet's ability to hold the stellar wind away from its atmosphere depends partly on the size of its metallic core. Assuming an active dynamo, I tested how core size affects whether a rocky planet's magnetic field holds the stellar wind outside its atmosphere. I compared seven interior models for nine exoplanets using 20,000 paired Monte Carlo draws per planet, and I analyzed eight comparison cases and five Solar System bodies separately. These are "
+   }
+  ]
+ },
+ "history": [
+  {
+   "date": "2026-12-23",
+   "scanned_at": "2026-12-23T13:22+00:00",
+   "counts": {
+    "nasa_planets": 6488,
+    "toi": 8183
+   },
+   "new_planets": [],
+   "toi_new": [],
+   "toi_changed": [],
+   "papers": [
+    {
+     "id": "2612.37523v1",
+     "title": "Prospects for Exoplanet Atmospheric Characterization with the Proposed 13.7 m National Large Optical-Infrared Telescope (NLOT)",
+     "date": "2026-12-22",
+     "authors": [
+      "Spandan Dash",
+      "Dwaipayan Dubey",
+      "Liton Majumdar"
+     ],
+     "url": "http://arxiv.org/abs/2612.37523v1",
+     "objects": [
+      "HAT-P-11 b",
+      "WASP-76 b",
+      "WASP-77 A b"
+     ],
+     "abstract": "The proposed 13.7 m National Large Optical--Infrared Telescope (NLOT) at Hanle, India, would be the largest optical-infrared telescope in the Eastern Hemisphere, filling a geographical gap in high-resolution cross-correlation spectroscopy (HRCCS) of exoplanet atmospheres. We present nlotsim, a fast, open-source optimistic detectability calculator, and use it to predict which confirmed exoplanets are accessible to a near-infrared échelle spectrograph ($R = 60{,}000$, 5% throughput) on NLOT. Of 6451 confirmed planets, 5308 are observable below airmass 2 from Hanle; 3600 have at least one observa"
+    },
+    {
+     "id": "2612.36800v1",
+     "title": "How Precisely Must We Observe to Use Haze as an Atmospheric Diagnostic",
+     "date": "2026-12-22",
+     "authors": [
+      "Haixin Li",
+      "Chao He",
+      "Sai Wang",
+      "Zhengbo Yang",
+      "Yingjian Wang",
+      "Xiao'ou Luo"
+     ],
+     "url": "http://arxiv.org/abs/2612.36800v1",
+     "objects": [
+      "TRAPPIST-1 e"
+     ],
+     "abstract": "Photochemical hazes are expected to be widespread in terrestrial exoplanet atmospheres and can strongly influence their observability.However the wavelength dependent optical behavior of such particles remains poorly mapped across terrestrial relevant atmospheric regimes limiting the interpretation of observed spectra.Here we derive the optical constants of haze analogues formed in H2O and N2dominated secondary atmospheres and implement them into forward models to quantify their effects on transit spectra.Benchmarking them against independent laboratory datasets shows that within a given compo"
+    },
+    {
+     "id": "2612.35886v1",
+     "title": "Molecular escape from sub-Neptune atmospheres constrained by JWST and He I 10830 A",
+     "date": "2026-12-21",
+     "authors": [
+      "Anna Ruth Taylor",
+      "Tommi T. Koskinen",
+      "Chenliang Huang",
+      "Panayotis Lavvas"
+     ],
+     "url": "http://arxiv.org/abs/2612.35886v1",
+     "objects": [
+      "GJ 1214 b",
+      "GJ 3090 b",
+      "GJ 3470 b"
+     ],
+     "abstract": "Sub-Neptunes orbiting M dwarfs are increasingly found to host metal-enriched, water-bearing atmospheres, in which molecules can survive to the low pressures where an escaping wind is launched. We present hydrodynamic escape simulations for three M-dwarf sub-Neptunes, GJ 1214b, GJ 3470b, and GJ 3090b, which include an updated ion-molecule water chemistry network and infrared radiative cooling from H2O, OH, OH+, and H3O+. Lower boundary conditions are set from self-consistent photochemical models of the lower and middle atmosphere at metallicities of 2000x solar (GJ 1214b) and 200x solar (GJ 347"
+    },
+    {
+     "id": "2612.35361v1",
+     "title": "JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b",
+     "date": "2026-12-21",
+     "authors": [
+      "Anna Gagnebin",
+      "Natasha E. Batalha",
+      "Tyler A. Gordon",
+      "Nicole L. Wallack",
+      "Natalie M. Batalha",
+      "Artyom Aguichine"
+     ],
+     "url": "http://arxiv.org/abs/2612.35361v1",
+     "objects": [
+      "HD 15337 b",
+      "HD 15337 c",
+      "TOI-402"
+     ],
+     "abstract": "We present a 2.87-5.14 $μ$m JWST NIRSpec/G395H transmission spectrum of the 1.77 R$_{\\oplus}$, 6.5 M$_{\\oplus}$, Teq = 1006 K super-Earth HD 15337 b (also known as TOI-402.01). This planet is located in a multiplanet system around a bright (V = 9) K1 star. Using the reduction pipelines ExoTiC-JEDI and Eureka!, we extract a spectrum at a resolution of ~30 pixels/bin, which results in 42 bins for NRS1 and 67 bins for NRS2, both with widths ~0.2 $μ$m. This corresponds to a median resolution of R ~ 160 for NRS1 and R ~ 220 for NRS2 with a median transit depth precision of ~31 ppm. The spectrum is "
+    },
+    {
+     "id": "2612.31440v1",
+     "title": "Comparing the Standards of Evidence for Recent Life Detection Claims",
+     "date": "2026-12-18",
+     "authors": [
+      "Jacob Haqq-Misra"
+     ],
+     "url": "http://arxiv.org/abs/2612.31440v1",
+     "objects": [
+      "K2-18 b"
+     ],
+     "abstract": "This paper applies the five questions of the standards of evidence framework developed by Meadows et al. (2022) to eleven biosignature and technosignature claims made between 1906 and 2024. None of the eleven claims has ruled out abiotic sources or been supported by independent lines of evidence. Only the canals of Mars, the radio signal BLC-1, and several Dyson sphere candidates have been refuted, in each case because the signal was inauthentic or misidentified rather than through a test of the hypothesis that life produced it. The other eight claims remain open: five are testable with furthe"
+    },
+    {
+     "id": "2612.30673v1",
+     "title": "Tracking advanced planetary systems (TAPAS) with HARPS-N IX. On the number of planets orbiting HD 102272",
+     "date": "2026-12-18",
+     "authors": [
+      "A. Niedzielski",
+      "D. Srivastava",
+      "S. Ali",
+      "A. Wolszczan",
+      "E. Villaver"
+     ],
+     "url": "http://arxiv.org/abs/2612.30673v1",
+     "objects": [
+      "HD 102272",
+      "HD 102272 b"
+     ],
+     "abstract": "The aim of this paper is to present an updated, in-depth radial-velocity (RV) analysis and dynamical orbital solutions for the solar-mass, low-metallicity, evolved star HD 102272. The star was previously reported to host at least one planet, HD 102272 b, in a 128.5 d orbit. This work is based on precise RV measurements spanning over 15 years that were collected with the Hobby--Eberly Telescope High Resolution Spectrograph (HRS) and the High Accuracy Radial velocity Planet Searcher (HARPS) at the 3.6 m telescope of the European Southern Observatory at La Silla. We employed rebound to investigat"
+    },
+    {
+     "id": "2612.29777v1",
+     "title": "Mitigating stellar activity to characterise Earth-Sized exoplanets",
+     "date": "2026-12-17",
+     "authors": [
+      "José Rodrigues"
+     ],
+     "url": "http://arxiv.org/abs/2612.29777v1",
+     "objects": [
+      "HD 23472",
+      "TOI-469",
+      "TOI-512 b"
+     ],
+     "abstract": "Understanding the formation and evolution of planetary systems is one of the central goals of exoplanet research, and the models are built on constraints drawn from observations. Exoplanets are typically characterised by measuring their radius through photometry, their mass through radial velocities, and then combining the two to infer their bulk density. Despite the spectacular gains in instrumental precision over the last decades, Earth-sized planets remain challenging to detect and to characterise. The main obstacle is no longer the instrument but the star. Signals of stellar origin, called"
+    },
+    {
+     "id": "2612.29605v1",
+     "title": "Atmospheric Characterization of TRAPPIST-1 h and its Active Host Star with JWST/NIRSpec-PRISM",
+     "date": "2026-12-17",
+     "authors": [
+      "Sarah Peacock",
+      "Zafar Rustamkulov",
+      "Sarah E. Moran",
+      "Kristin S. Sotzen",
+      "Ryan J. MacDonald",
+      "Jacob Lustig-Yaeger"
+     ],
+     "url": "http://arxiv.org/abs/2612.29605v1",
+     "objects": [
+      "TRAPPIST-1",
+      "TRAPPIST-1 b",
+      "TRAPPIST-1 h"
+     ],
+     "abstract": "We present ultra-precise JWST/NIRSpec-PRISM transit spectroscopy of the terrestrial exoplanets TRAPPIST-1 b and h, together with a comprehensive characterization of their variable ultracool dwarf host star. Two transits of TRAPPIST-1 h, separated by 150 days, yield markedly different transmission spectra. The second visit included a bright flare with a possible post-flare quasi-periodic pulsation and a simultaneous transit of planet b. Joint spectral--light-curve modeling of both visits constrains the planetary transits, stellar limb darkening, flare emission, and instrumental systematics. For"
+    },
+    {
+     "id": "2612.29542v1",
+     "title": "On the Detectability of Planetary Shape Distortions with Shadow Imaging",
+     "date": "2026-12-17",
+     "authors": [
+      "Genevieve Pereira",
+      "Isabel Angelo",
+      "Vishal Gajjar",
+      "Emily Sandford"
+     ],
+     "url": "http://arxiv.org/abs/2612.29542v1",
+     "objects": [
+      "WASP-103 b",
+      "WASP-107 b",
+      "WASP-12 b"
+     ],
+     "abstract": "Transit light curves present an exciting opportunity to search for anomalous transiting objects and potential Dyson structure candidates, which may manifest as unusual non-spherical transit phenomena. Shadow imaging provides a promising approach to recover shape information of transiting objects by attempting to reconstruct a two-dimensional opacity maps of their silhouettes from their one-dimensional light curve without requiring strong assumptions about their shapes in advance. In this analysis, we tested the performance of shadow imaging on tidally distorted exoplanets, whose shapes have be"
+    },
+    {
+     "id": "2612.29439v1",
+     "title": "The Roasting Marshmallows Program with IGRINS on Gemini South VII: A New Avenue for Probing Na in Ultra-hot Exoplanets",
+     "date": "2026-12-17",
+     "authors": [
+      "Stefan Pelletier",
+      "David Ehrenreich",
+      "Michael R. Line",
+      "Valentina Vaulato",
+      "Matteo Brogi",
+      "Krishna Kanumalla"
+     ],
+     "url": "http://arxiv.org/abs/2612.29439v1",
+     "objects": [
+      "K2-166",
+      "WASP-121",
+      "WASP-121 b",
+      "WASP-189"
+     ],
+     "abstract": "Characterisations of sodium (Na) in exoplanets are nearly synonymous with transit spectroscopy of the 589\\,nm doublet. Meanwhile in thermal emission, the lower planet-to-star flux contrast in the optical makes the doublet challenging to probe. At higher temperatures, however, additional atomic transitions become accessible in the near-infrared where the flux contrast is more favourable. To investigate the feasibility of detecting Na in exoplanetary atmospheres via emission spectroscopy in the near-infrared. We analyse previously published IGRINS dayside observations of the hot giant exoplanets"
+    },
+    {
+     "id": "2612.27952v1",
+     "title": "Exploring chemical inhomogeneities in the atmosphere of KELT-20 b with high-resolution spectroscopy",
+     "date": "2026-12-17",
+     "authors": [
+      "Luke Finnerty",
+      "Emily Rauscher",
+      "Michael P. Fitzgerald",
+      "Marshall C. Johnson",
+      "Ji Wang"
+     ],
+     "url": "http://arxiv.org/abs/2612.27952v1",
+     "objects": [
+      "KELT-20 b"
+     ],
+     "abstract": "Ultra-hot Jupiters (UHJs) are the hottest known exoplanets, with dayside temperatures approaching those of K-type stars. These extreme temperatures lead to dayside dissociation of molecules and ionization of transition metals, resulting in significant changes in the expected composition with longitude if thermochemical equilibrium is assumed. The dissociation of H$_2$O to OH on the dayside of UHJs is a particularly important example of this, as assumptions about dissociation will strongly impact inferences for C/O ratio and bulk composition. Previous works have reported kinematic offsets betwe"
+    },
+    {
+     "id": "2612.27803v2",
+     "title": "Limb Darkening of 18 TESS Solar-like Oscillators with CHARA Interferometry",
+     "date": "2026-12-17",
+     "authors": [
+      "Arnab Chowhan",
+      "Timothy R. Bedding",
+      "Daniel Huber",
+      "Narsireddy Anugu",
+      "Timothy R. White",
+      "J. M. Joel Ong"
+     ],
+     "url": "http://arxiv.org/abs/2612.27803v2",
+     "objects": [
+      "HD 219134"
+     ],
+     "abstract": "Limb darkening (LD) describes the centre-to-limb variation of the intensity across a stellar disc. It is important when measuring stellar angular diameters and for exoplanet transits and is generally inferred from atmospheric models. However, there are several reports that model predictions disagree with observations. Using PAVO at the CHARA Array, we measure visibilities beyond the first null for 18 TESS solar-like oscillators, constraining the LD and angular diameters independently of atmospheric models. We find that 3D STAGGER models systematically predict stronger LD than observed in both "
+    },
+    {
+     "id": "2612.27749v1",
+     "title": "JWST/MIRI Coronagraphy Reveals a Complex M-dwarf System: an Eccentric Warm Jupiter and Benchmark Binary Brown-Dwarf Pair Orbiting HIP 79431",
+     "date": "2026-12-17",
+     "authors": [
+      "Marvin Morgan",
+      "Brendan P. Bowler",
+      "Kyle Franson",
+      "Lillian Jiang",
+      "Jerry W. Xuan",
+      "Adina D. Feinstein"
+     ],
+     "url": "http://arxiv.org/abs/2612.27749v1",
+     "objects": [
+      "HIP 79431"
+     ],
+     "abstract": "HIP 79431 is a nearby (14.58 pc), metal-rich ([Fe/H] = +0.4 dex) M3V dwarf hosting an eccentric ($e\\approx0.27$) warm Jupiter at 0.35 AU. Long-baseline Keck/HIRES radial velocities and Hipparcos--Gaia DR4 proper-motion measurements reveal radial and tangential accelerations indicative of a longer-period companion inducing reflex motion in the host star. We present the discovery of HIP 79431 Bab, a binary brown dwarf companion initially detected with JWST/MIRI (GO 9091) in the F1065C and F1550C filters at a projected separation of $\\approx$2\" ($\\approx$30 AU). Follow-up Keck/NIRC2 imaging resol"
+    },
+    {
+     "id": "2612.27513v1",
+     "title": "HAT-P-11b with NIRSpec/G395H: A Warm Neptune with CO2, Aerosols, and No Evidence for Sulphur Photochemistry",
+     "date": "2026-12-16",
+     "authors": [
+      "Lili Alderson",
+      "Charlotte Fairman",
+      "Sarah E. Moran",
+      "Skylar S. Larsen",
+      "Eva-Maria Ahrer",
+      "Michael Radica"
+     ],
+     "url": "http://arxiv.org/abs/2612.27513v1",
+     "objects": [
+      "HAT-P-11 b"
+     ],
+     "abstract": "We present two JWST NIRSpec/G395H transit observations of the ~800K, 0.45RJ, 0.08MJ exo-Neptune HAT-P-11b, which was previously observed to have an anomalously low metallicity for its mass. We refine the orbital parameters of HAT-P-11b using TESS data to inform our JWST reductions, resulting in a 2.8-5.2um transmission spectrum with a median transit depth uncertainty of 50ppm across three independent reductions. Across both visits, we see increased absorption at 4.4um, corresponding to CO2, but not at 4.05 micron, which would correspond to SO2. We interpret our transmission spectrum with POSEI"
+    },
+    {
+     "id": "2612.27503v1",
+     "title": "First-Order Geophysical Modeling of Core Size, Mantle Lithology, and Magnetospheric Shielding for Selected Rocky Exoplanets",
+     "date": "2026-12-16",
+     "authors": [
+      "Roger Hart"
+     ],
+     "url": "http://arxiv.org/abs/2612.27503v1",
+     "objects": [
+      "Kepler-442 b",
+      "LHS 1140 b",
+      "TRAPPIST-1 e"
+     ],
+     "abstract": "Terrestrial exoplanets are exciting cases of geophysical modeling, primarily for their aspects of being fringe cases and for habitability. A rocky planet's ability to hold the stellar wind away from its atmosphere depends partly on the size of its metallic core. Assuming an active dynamo, I tested how core size affects whether a rocky planet's magnetic field holds the stellar wind outside its atmosphere. I compared seven interior models for nine exoplanets using 20,000 paired Monte Carlo draws per planet, and I analyzed eight comparison cases and five Solar System bodies separately. These are "
+    }
+   ]
+  }
+ ]
+}

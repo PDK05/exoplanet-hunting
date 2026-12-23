@@ -1,0 +1,50 @@
+{
+ "built": "2026-12-24 02:06",
+ "criteria": {
+  "teff": [
+   5678,
+   5878
+  ],
+  "mass": [
+   0.95,
+   1.05
+  ],
+  "rad": [
+   0.9,
+   1.1
+  ],
+  "met": [
+   -0.1,
+   0.1
+  ],
+  "logg": [
+   4.34,
+   4.54
+  ],
+  "age": [
+   3,
+   7
+  ]
+ },
+ "passed": 0,
+ "counts": {
+  "nasa": 4877,
+  "koi": 8054,
+  "toi": 8183,
+  "gaia_dr4": 9572,
+  "gaia_dr3": 6630,
+  "seti": 1255,
+  "refuted": 10,
+  "untracked": 39085
+ },
+ "nss": {
+  "count": 9048531,
+  "by_table": {
+   "DR3 quỹ đạo sao đôi": 430485,
+   "DR3 gia tốc (vật thể ẩn kéo)": 328665,
+   "DR4 quỹ đạo sao đôi": 4989374,
+   "DR4 gia tốc (vật thể ẩn kéo)": 3296279,
+   "DR4 hệ nhiều thiên thể": 3728
+  }
+ }
+}

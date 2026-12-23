@@ -1,0 +1,150 @@
+{
+ "items": [
+  {
+   "date": "2026-12-23",
+   "written_at": "2026-12-23T13:45+00:00",
+   "headline": "15 mục mới (chưa tóm tắt bằng AI).",
+   "model": null,
+   "items": [
+    {
+     "title": "bài báo arXiv",
+     "summary": "Prospects for Exoplanet Atmospheric Characterization with the Proposed 13.7 m National Large Optical-Infrared Telescope (NLOT)",
+     "objects": [
+      "HAT-P-11 b",
+      "WASP-76 b",
+      "WASP-77 A b"
+     ],
+     "url": "http://arxiv.org/abs/2612.37523v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "How Precisely Must We Observe to Use Haze as an Atmospheric Diagnostic",
+     "objects": [
+      "TRAPPIST-1 e"
+     ],
+     "url": "http://arxiv.org/abs/2612.36800v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Molecular escape from sub-Neptune atmospheres constrained by JWST and He I 10830 A",
+     "objects": [
+      "GJ 1214 b",
+      "GJ 3090 b",
+      "GJ 3470 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.35886v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b",
+     "objects": [
+      "HD 15337 b",
+      "HD 15337 c",
+      "TOI-402"
+     ],
+     "url": "http://arxiv.org/abs/2612.35361v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Comparing the Standards of Evidence for Recent Life Detection Claims",
+     "objects": [
+      "K2-18 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.31440v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Tracking advanced planetary systems (TAPAS) with HARPS-N IX. On the number of planets orbiting HD 102272",
+     "objects": [
+      "HD 102272",
+      "HD 102272 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.30673v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Mitigating stellar activity to characterise Earth-Sized exoplanets",
+     "objects": [
+      "HD 23472",
+      "TOI-469",
+      "TOI-512 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.29777v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Atmospheric Characterization of TRAPPIST-1 h and its Active Host Star with JWST/NIRSpec-PRISM",
+     "objects": [
+      "TRAPPIST-1",
+      "TRAPPIST-1 b",
+      "TRAPPIST-1 h"
+     ],
+     "url": "http://arxiv.org/abs/2612.29605v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "On the Detectability of Planetary Shape Distortions with Shadow Imaging",
+     "objects": [
+      "WASP-103 b",
+      "WASP-107 b",
+      "WASP-12 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.29542v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "The Roasting Marshmallows Program with IGRINS on Gemini South VII: A New Avenue for Probing Na in Ultra-hot Exoplanets",
+     "objects": [
+      "K2-166",
+      "WASP-121",
+      "WASP-121 b",
+      "WASP-189"
+     ],
+     "url": "http://arxiv.org/abs/2612.29439v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Exploring chemical inhomogeneities in the atmosphere of KELT-20 b with high-resolution spectroscopy",
+     "objects": [
+      "KELT-20 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.27952v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "Limb Darkening of 18 TESS Solar-like Oscillators with CHARA Interferometry",
+     "objects": [
+      "HD 219134"
+     ],
+     "url": "http://arxiv.org/abs/2612.27803v2"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "JWST/MIRI Coronagraphy Reveals a Complex M-dwarf System: an Eccentric Warm Jupiter and Benchmark Binary Brown-Dwarf Pair Orbiting HIP 79431",
+     "objects": [
+      "HIP 79431"
+     ],
+     "url": "http://arxiv.org/abs/2612.27749v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "HAT-P-11b with NIRSpec/G395H: A Warm Neptune with CO2, Aerosols, and No Evidence for Sulphur Photochemistry",
+     "objects": [
+      "HAT-P-11 b"
+     ],
+     "url": "http://arxiv.org/abs/2612.27513v1"
+    },
+    {
+     "title": "bài báo arXiv",
+     "summary": "First-Order Geophysical Modeling of Core Size, Mantle Lithology, and Magnetospheric Shielding for Selected Rocky Exoplanets",
+     "objects": [
+      "Kepler-442 b",
+      "LHS 1140 b",
+      "TRAPPIST-1 e"
+     ],
+     "url": "http://arxiv.org/abs/2612.27503v1"
+    }
+   ]
+  }
+ ]
+}

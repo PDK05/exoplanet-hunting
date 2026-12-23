@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bản đồ loại trừ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">Bản đồ loại trừ</span>
+    <nav class="tabs">
+      <button class="tab active" data-tab="sky">Quan sát</button>
+      <button class="tab" data-tab="news">Tin tức <span id="news-badge" class="badge"></span></button>
+      <button class="tab" data-tab="confirmed">Đã xác nhận <span id="confirmed-badge" class="badge gold"></span></button>
+    </nav>
+    <span class="header-note" id="header-note"></span>
+  </header>
+
+  <!-- TAB TIN TỨC -->
+  <div class="app-container news-view" id="view-news" hidden>
+    <div class="news-main">
+      <div class="news-toolbar">
+        <h2>Bản tin hằng ngày</h2>
+        <span class="muted small" id="news-meta"></span>
+      </div>
+      <div id="news-list"></div>
+      <h2 class="section-title">Dữ liệu mới từ lần quét gần nhất</h2>
+      <div id="updates-list"></div>
+      <h2 class="section-title">Bài báo arXiv nhắc tới thiên thể trên bản đồ (30 lần quét gần nhất)</h2>
+      <div id="papers-list"></div>
+    </div>
+    <div class="right-panel chat-panel">
+      <div class="group-header">Hỏi tình hình</div>
+      <div id="chat-log" class="chat-log"></div>
+      <div class="chips" id="chat-chips"></div>
+      <div class="ai-box">
+        <div class="ai-row">
+          <select id="ai-model"><option>AI trong trình duyệt…</option></select>
+          <button type="button" id="ai-load" disabled>Bật AI (tải ~1–2 GB lần đầu)</button>
+        </div>
+        <div id="ai-status" class="muted small">Bật AI để hỏi tự do. Chạy ngay trên máy bạn (WebGPU), miễn phí, câu hỏi không gửi đi đâu.</div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Hỏi: hôm nay có gì mới? tình hình TRAPPIST-1? vùng đang xem có gì?" autocomplete="off">
+        <button type="submit">Gửi</button>
+      </form>
+      <div class="muted small">Chưa bật AI: trợ lý trả lời theo mẫu câu từ dữ liệu web. Bật AI: hỏi tự do, AI chạy trên máy bạn và chỉ dựa trên dữ liệu web tra được cho câu hỏi.</div>
+    </div>
+  </div>
+
+  <!-- TAB ĐÃ XÁC NHẬN -->
+  <div class="app-container news-view" id="view-confirmed" hidden>
+    <div class="news-main">
+      <div class="news-toolbar">
+        <h2>Đã xác nhận: kết quả chưa từng có tiền lệ</h2>
+        <span class="muted small" id="confirmed-meta"></span>
+      </div>
+      <div class="criteria-box">
+        Một bài báo chỉ vào đây khi qua đủ 3 lớp lọc:
+        <b>(1)</b> đã qua bình duyệt (đăng tạp chí, hoặc bản arXiv ghi "accepted / published");
+        <b>(2)</b> chính tóm tắt bài nói đây là <b>lần đầu tiên</b> VÀ <b>đã xác nhận</b> (≥ 5σ, xác nhận độc lập; không phải "ứng viên", "gợi ý", "tạm thời"), kèm câu trích dẫn chứng có thật trong tóm tắt;
+        <b>(3)</b> chủ repo đã duyệt qua Pull Request.
+      </div>
+      <div id="confirmed-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB QUAN SÁT -->
+  <div class="app-container" id="view-sky">
+    <!-- CỘT TRÁI: BẦU TRỜI -->
+    <div class="left-panel">
+      <div class="top-bar">
+        <div class="info-item">
+          <span class="label">Vị trí quan sát</span>
+          <span id="disp-place" class="value">Hà Nội</span>
+        </div>
+        <div class="info-item search-item">
+          <span class="label">Tìm vật thể</span>
+          <input id="search" type="search" placeholder="Kepler-452, TOI-700, KOI-7711, HIP 8102, Vega…" autocomplete="off">
+          <div id="search-results" class="search-results"></div>
+        </div>
+        <div class="info-item">
+          <span class="label">Thị trường</span>
+          <span id="disp-fov" class="value">-</span>
+        </div>
+      </div>
+
+      <div class="sky-wrapper" id="sky-wrapper">
+        <canvas id="sky"></canvas>
+        <div id="loading" class="loading">Đang tải dữ liệu…</div>
+        <div class="zoom-buttons">
+          <button id="zoom-in" title="Phóng to">+</button>
+          <button id="zoom-out" title="Thu nhỏ">−</button>
+          <button id="zoom-all" title="Toàn bầu trời">⤢</button>
+        </div>
+      </div>
+
+      <div class="bottom-stats" id="stats-bar"></div>
+    </div>
+
+    <!-- CỘT PHẢI: ĐIỀU KHIỂN + THÔNG TIN -->
+    <div class="right-panel">
+      <section class="group">
+        <div class="group-header">Thời gian</div>
+        <div class="row">
+          <label for="time">Giờ địa phương</label>
+          <input type="datetime-local" id="time" step="60">
+        </div>
+        <div class="row">
+          <label for="tz">Múi giờ (UTC +)</label>
+          <input type="number" id="tz" value="7" step="0.5" min="-12" max="14">
+        </div>
+        <div class="row">
+          <label for="speed">Tốc độ</label>
+          <select id="speed">
+            <option value="0">Dừng</option>
+            <option value="1">Thời gian thực</option>
+            <option value="60">× 60</option>
+            <option value="600">× 600</option>
+            <option value="3600">× 3600</option>
+          </select>
+        </div>
+        <div class="row"><span></span><button id="now">Bây giờ</button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Vị trí quan sát</div>
+        <div class="row">
+          <label for="lat">Vĩ độ °</label>
+          <input type="number" id="lat" value="21.0285" step="0.0001" min="-90" max="90">
+        </div>
+        <div class="row">
+          <label for="lon">Kinh độ °</label>
+          <input type="number" id="lon" value="105.8542" step="0.0001" min="-180" max="180">
+        </div>
+        <div class="row"><span></span><button id="hanoi">Hà Nội</button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Hướng nhìn</div>
+        <div class="dir-buttons">
+          <button data-az="0" data-alt="90">Thiên đỉnh</button>
+          <button data-az="0" data-alt="25">Bắc</button>
+          <button data-az="90" data-alt="25">Đông</button>
+          <button data-az="180" data-alt="25">Nam</button>
+          <button data-az="270" data-alt="25">Tây</button>
+        </div>
+        <div class="dir-buttons" id="goto-buttons"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Lớp dữ liệu <span class="hint">(không đạt chuẩn / chưa được theo dõi)</span></div>
+        <div id="layer-list"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Hiển thị</div>
+        <div id="display-list"></div>
+      </section>
+
+      <section class="group info-group">
+        <div class="group-header">Thông tin vật thể</div>
+        <div id="info" class="info"><p class="muted">Bấm vào một điểm trên bầu trời, hoặc tìm theo tên.</p></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Tiêu chí "Trái Đất thứ hai"</div>
+        <div id="criteria" class="muted small"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="news.js"></script>
+  <script type="module" src="ai.js"></script>
+</body>
+</html>
