@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23 18:50",
+ "built": "2026-12-23 20:18",
  "criteria": {
   "teff": [
    5678,
@@ -34,7 +34,17 @@
   "gaia_dr4": 9572,
   "gaia_dr3": 6630,
   "seti": 1255,
-  "refuted": 10
+  "refuted": 10,
+  "untracked": 39085
  },
- "nss": null
+ "nss": {
+  "count": 9048531,
+  "by_table": {
+   "DR3 quỹ đạo sao đôi": 430485,
+   "DR3 gia tốc (vật thể ẩn kéo)": 328665,
+   "DR4 quỹ đạo sao đôi": 4989374,
+   "DR4 gia tốc (vật thể ẩn kéo)": 3296279,
+   "DR4 hệ nhiều thiên thể": 3728
+  }
+ }
 }

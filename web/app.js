@@ -95,7 +95,7 @@ async function loadAll() {
     const buf = await (await fetch("data/nss/density_0p5deg.u16")).arrayBuffer();
     const g = new Uint16Array(buf), cells = [];
     for (let j = 0; j < 360; j++) for (let i = 0; i < 720; i++) { const c = g[j * 720 + i]; if (c) cells.push([i * 0.5 + 0.25, j * 0.5 - 90 + 0.25, c]); }
-    nssGrid = pack(cells); nssGrid.max = Math.max(...cells.map((c) => c[2]));
+    nssGrid = pack(cells); nssGrid.max = cells.reduce((m, c) => Math.max(m, c[2]), 1);  // không dùng Math.max(...): quá nhiều đối số
     LAYER.nss.count = nssMeta.count;
   } catch (e) { LAYER.nss.count = 0; LAYER.nss.missing = true; }
   buildSearch();
@@ -332,7 +332,7 @@ function drawStarMark(x, y, r) {
   ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
 }
 
-const NSS_COLORS = ["#4d74b0", "#4d74b0", "#5f86c4", "#5f86c4", "#7f9fd6"];
+const NSS_COLORS = ["#6f95d8", "#6f95d8", "#86a8e6", "#86a8e6", "#a9c2f0"];
 function drawNSS(hideBelow) {
   if (state.fov > 10) {  // nhìn rộng: lưới mật độ 0,5°
     const v = nssGrid.v, cell = Math.max(1, 0.5 * DEG * K), lmax = Math.log(nssGrid.max + 1);
@@ -340,8 +340,9 @@ function drawNSS(hideBelow) {
     for (let i = 0; i < nssGrid.n; i++) {
       const p = proj(v[3 * i], v[3 * i + 1], v[3 * i + 2]);
       if (!onScreen(p, cell) || (hideBelow && p[2] < 0)) continue;
-      // ô gần chân trời vẫn vẽ nếu tâm ô trên chân trời
-      ctx.globalAlpha = 0.08 + 0.6 * Math.log(nssGrid.ref[i] + 1) / lmax;
+      // độ đậm theo log số sao trong ô; ô thưa gần như trong suốt để không phủ kín trời
+      const f = Math.log(nssGrid.ref[i] + 1) / lmax;
+      ctx.globalAlpha = 0.45 * f * f;
       ctx.fillRect(p[0] - cell / 2, p[1] - cell / 2, cell, cell);
     }
     ctx.globalAlpha = 1;
@@ -359,7 +360,7 @@ function drawNSS(hideBelow) {
       const tile = nssTiles.get(key);
       if (!tile) { loadTile(j, i); continue; }
       if (tile === "loading") continue;
-      const v = tile.v, sz = state.fov < 1 ? 3 : 2;
+      const v = tile.v, sz = state.fov < 1 ? 3.5 : 2.5;
       for (let n = 0; n < tile.n; n++) {
         const p = proj(v[3 * n], v[3 * n + 1], v[3 * n + 2]);
         if (!onScreen(p, 3) || (hideBelow && p[2] < 0)) continue;
