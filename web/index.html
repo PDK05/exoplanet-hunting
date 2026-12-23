@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bản đồ loại trừ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- CỘT TRÁI: BẦU TRỜI -->
+    <div class="left-panel">
+      <div class="top-bar">
+        <div class="info-item">
+          <span class="label">Vị trí quan sát</span>
+          <span id="disp-place" class="value">Hà Nội</span>
+        </div>
+        <div class="info-item search-item">
+          <span class="label">Tìm vật thể</span>
+          <input id="search" type="search" placeholder="Kepler-452, TOI-700, KOI-7711, HIP 8102, Vega…" autocomplete="off">
+          <div id="search-results" class="search-results"></div>
+        </div>
+        <div class="info-item">
+          <span class="label">Thị trường</span>
+          <span id="disp-fov" class="value">-</span>
+        </div>
+      </div>
+
+      <div class="sky-wrapper" id="sky-wrapper">
+        <canvas id="sky"></canvas>
+        <div id="loading" class="loading">Đang tải dữ liệu…</div>
+        <div class="zoom-buttons">
+          <button id="zoom-in" title="Phóng to">+</button>
+          <button id="zoom-out" title="Thu nhỏ">−</button>
+          <button id="zoom-all" title="Toàn bầu trời">⤢</button>
+        </div>
+      </div>
+
+      <div class="bottom-stats" id="stats-bar"></div>
+    </div>
+
+    <!-- CỘT PHẢI: ĐIỀU KHIỂN + THÔNG TIN -->
+    <div class="right-panel">
+      <section class="group">
+        <div class="group-header">Thời gian</div>
+        <div class="row">
+          <label for="time">Giờ địa phương</label>
+          <input type="datetime-local" id="time" step="60">
+        </div>
+        <div class="row">
+          <label for="tz">Múi giờ (UTC +)</label>
+          <input type="number" id="tz" value="7" step="0.5" min="-12" max="14">
+        </div>
+        <div class="row">
+          <label for="speed">Tốc độ</label>
+          <select id="speed">
+            <option value="0">Dừng</option>
+            <option value="1">Thời gian thực</option>
+            <option value="60">× 60</option>
+            <option value="600">× 600</option>
+            <option value="3600">× 3600</option>
+          </select>
+        </div>
+        <div class="row"><span></span><button id="now">Bây giờ</button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Vị trí quan sát</div>
+        <div class="row">
+          <label for="lat">Vĩ độ °</label>
+          <input type="number" id="lat" value="21.0285" step="0.0001" min="-90" max="90">
+        </div>
+        <div class="row">
+          <label for="lon">Kinh độ °</label>
+          <input type="number" id="lon" value="105.8542" step="0.0001" min="-180" max="180">
+        </div>
+        <div class="row"><span></span><button id="hanoi">Hà Nội</button></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Hướng nhìn</div>
+        <div class="dir-buttons">
+          <button data-az="0" data-alt="90">Thiên đỉnh</button>
+          <button data-az="0" data-alt="25">Bắc</button>
+          <button data-az="90" data-alt="25">Đông</button>
+          <button data-az="180" data-alt="25">Nam</button>
+          <button data-az="270" data-alt="25">Tây</button>
+        </div>
+        <div class="dir-buttons" id="goto-buttons"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Lớp dữ liệu <span class="hint">(không đạt chuẩn)</span></div>
+        <div id="layer-list"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Hiển thị</div>
+        <div id="display-list"></div>
+      </section>
+
+      <section class="group info-group">
+        <div class="group-header">Thông tin vật thể</div>
+        <div id="info" class="info"><p class="muted">Bấm vào một điểm trên bầu trời, hoặc tìm theo tên.</p></div>
+      </section>
+
+      <section class="group">
+        <div class="group-header">Tiêu chí "Trái Đất thứ hai"</div>
+        <div id="criteria" class="muted small"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

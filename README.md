@@ -28,6 +28,7 @@ Báo cáo đầy đủ: `outputs/<hệ>_report.md` và `outputs/<hệ>_moons.md`
 | 5 | `scripts/05_atmosphere.py` | Khí quyển: tự đo nhật thực phụ trong dữ liệu Kepler (albedo), lấy phổ HST/Spitzer/JWST đã công bố, độ cao thang, chỉ số TSM/ESM cho JWST | `outputs/<hệ>_atmosphere.png`, `_atmosphere.md`, `data/csv/<hệ>_*_eclipse.csv` |
 | 6 | `scripts/06_disputed_spectra.py` | Hành tinh **bị tranh cãi** (không cần dữ liệu Kepler): tải phổ JWST/HST/Spitzer đã công bố qua TAP, phép thử "đường phẳng" χ², so các nhóm/pipeline với nhau, biên độ dự kiến cho khí quyển H/He, hơi nước, CO₂ | `outputs/disputed/<hành tinh>_spectra.png`, `_coverage.png` (mọi phổ JWST/HST đã công bố), `disputed_spectra_summary.png`, `disputed_spectra.md`, `data/csv/disputed/` |
 | 7 | `scripts/07_disputed_systems.py` | Sơ đồ 15 hệ bị tranh cãi (Gliese 581, Kapteyn, Barnard, Proxima, α Cen A/B, Fomalhaut, K2-18, TRAPPIST-1, LHS 1140, GJ 1132, GJ 486, 55 Cnc, Kepler-1625, Kepler-1708): hành tinh xác nhận từ NASA + hành tinh **bị bác (✗)** và **ứng viên (?)** từ bài đã công bố, vẽ bằng hàm của bước 3 | `outputs/disputed/<hệ>_diagram.png`, `_system.json`, `disputed_systems.md` |
+| 8 | `scripts/08_sky_web.py` | **Bản đồ loại trừ** (web): lọc mọi thiên thể đã khảo sát theo tiêu chí "hành tinh đá trong vùng có thể sống quanh sao song sinh Mặt Trời" (NASA, Kepler KOI, TESS TOI, Gaia DR3/DR4 ứng viên và ~9 triệu sao không đơn, Breakthrough Listen), ghi lý do không đạt cho từng thiên thể. Kết quả: 0 đạt | `web/data/*.json`, `web/data/nss/` (bộ nhớ đệm `data/web_cache/`) |
 
 Hệ số tối rìa của sao lấy riêng cho từng sao từ bảng KOI DR25 (Claret, theo Teff, logg, [Fe/H]). Báo cáo `outputs/<hệ>_report.md` có mục **Hình ảnh** chèn mọi ảnh của hệ.
 
@@ -49,6 +50,8 @@ python -m venv .venv
 
 .venv/Scripts/python scripts/06_disputed_spectra.py                        # các hành tinh bị tranh cãi, hoặc thêm tên vd. "K2-18 b"
 .venv/Scripts/python scripts/07_disputed_systems.py --date 2026-11-16      # sơ đồ các hệ bị tranh cãi
+.venv/Scripts/python scripts/08_sky_web.py                                 # dữ liệu web bản đồ loại trừ (thêm --no-nss để bỏ 9 triệu sao không đơn)
+.venv/Scripts/python -m http.server -d web 8000                            # mở http://localhost:8000
 ```
 
 Cờ đã dùng cho từng hệ: Kepler-186 `01_download.py --flatten-window 101 --mask-known`, `02_analyze.py --max-period 150 --verify-archive`; Kepler-452 `01_download.py --sheet-quarter 3`, `02_analyze.py --min-period 300 --max-period 450 --verify-archive`. Kepler-6, Kepler-10 dùng mặc định. Kepler-1625 `01_download.py --mask-known`, `02_analyze.py --min-period 200 --max-period 450 --verify-archive`; Kepler-1708 `01_download.py --mask-known --ephemeris 737.1131 772.205 19`, `02_analyze.py --min-period 200 --max-period 480 --verify-archive --ephemeris 737.1131 772.205 19` (`--ephemeris P T0_BKJD T14_giờ` dùng khi NASA thiếu T0/T14).
@@ -56,6 +59,12 @@ Cờ đã dùng cho từng hệ: Kepler-186 `01_download.py --flatten-window 101
 Tên hệ nhận dạng tên sao hoặc mã KIC (vd. `"KIC 11904151"`). Chỉ dùng được cho sao có dữ liệu Kepler nhiệm vụ chính (2009–2013), không dùng được cho dữ liệu K2 hoặc TESS. Đã chạy với 6 hệ ở trên; với hệ khác có thể cần chỉnh ngưỡng trong `02_analyze.py`. Bước 6 thì ngược lại: chỉ cần tên hành tinh trên NASA, không cần dữ liệu Kepler; nhưng chỉ tải được điểm phổ có trong bảng `transitspec`/`emissionspec`. Các phổ JWST mới (K2-18 b 2023/2025, TRAPPIST-1 e/f, LHS 1140 b, 55 Cnc e, GJ 1132 b) chỉ có trong bảng `spectra`, phải tải bằng nút "Download All Checked Spectra" trên web nên chưa được kiểm tra.
 
 `03_diagram.py` vẽ vị trí hành tinh theo ngày chạy, nên chạy lại sẽ ra sơ đồ khác ảnh đang có trong `outputs/` (vẽ ngày 26/10/2026).
+
+## Web: bản đồ loại trừ
+
+`web/` là trang tĩnh (giao diện theo [Telescope-Calculator](https://github.com/PDK05/Telescope-Calculator)) vẽ bầu trời nhìn từ Hà Nội, tâm là thiên đỉnh, quay mặt về hướng Bắc (Bắc ở dưới, Đông bên phải). Kéo để xoay, cuộn để phóng to tới cỡ giây cung, bấm vào một điểm để xem đủ thông tin và lý do không đạt, tìm theo tên (Kepler-452, KOI-7711.01, TOI-700, TIC…, HIP…, tên sao sáng). Đổi được thời gian, vị trí quan sát, bật tắt từng lớp dữ liệu. Sao không đơn của Gaia hiện dạng mật độ khi nhìn rộng, và từng sao khi thị trường dưới 10°. Đường dẫn nhận thông số, vd. `#q=Kepler-452&fov=3` hoặc `#t=2026-12-24T04:00&az=90&alt=30`.
+
+Trang cần chạy qua một HTTP server (mở thẳng file `index.html` thì trình duyệt chặn tải dữ liệu). Không có thiên thể nào đạt tiêu chí, chủ yếu vì chưa đo được: transit của một Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm. Lớp "hoài nghi" SETI chỉ loại máy phát vô tuyến băng hẹp đủ mạnh, đúng dải tần và lúc nghe.
 
 ## Làm bằng Google Sheets
 
@@ -73,6 +82,7 @@ Mọi bước đều xuất CSV vừa đủ nhỏ để mở bằng Google Sheet
 - Đường cong ánh sáng: [Kepler, MAST](https://archive.stsci.edu/missions-and-data/kepler), tải qua [Lightkurve](https://lightkurve.github.io/lightkurve/).
 - Thông số hành tinh và ứng viên KOI: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) (bảng `pscomppars`, `q1_q17_dr25_koi`).
 - Khoảng cách: [Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) (ESA).
+- Bước 8: TESS TOI (NASA Exoplanet Archive, bảng `toi`); Gaia DR3/DR4 (bảng ứng viên ngoại hành tinh, `nss_*`, `binary_masses`, `vari_planetary_transit`, [Gaia Archive](https://gea.esac.esa.int/archive/)); Breakthrough Listen ([Price et al. 2020](https://arxiv.org/abs/1906.07750)); nền trời (sao, chòm sao, Ngân Hà) từ [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3).
 - Phổ khí quyển đã công bố: NASA Exoplanet Archive (bảng `transitspec`, `emissionspec`, `spectra`); cấp sao J, K từ `pscomppars`.
 
 ## Cấu trúc thư mục

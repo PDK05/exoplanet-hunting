@@ -49,3 +49,7 @@ Thumbs.db
 *.tmp
 .cache/
 
+
+# Bước 8 (web): bộ nhớ đệm dữ liệu thô và ô sao không đơn Gaia (lớn, dựng lại bằng scripts/08_sky_web.py)
+data/web_cache/
+web/data/nss/
