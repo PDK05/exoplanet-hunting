@@ -122,7 +122,25 @@ function renderConfirmed() {
 }
 
 // ------------------------------------------------------------------ trợ lý "Hỏi tình hình" (quy tắc, không AI)
-const CHIPS = ["Hôm nay có gì mới?", "Vùng đang xem có gì?", "Tình hình TRAPPIST-1", "Tìm thêm tin vùng đang xem", "Sao giống Mặt Trời chưa ai theo dõi", "Có hành tinh nào đạt chuẩn chưa?", "Trợ lý làm được gì?"];
+const CHIPS = ["Hôm nay có gì mới?", "Tóm tắt", "Vùng đang xem có gì?", "Tình hình TRAPPIST-1", "Tìm thêm tin vùng đang xem", "Sao giống Mặt Trời chưa ai theo dõi", "Có hành tinh nào đạt chuẩn chưa?", "Trợ lý làm được gì?"];
+
+const chatContext = { papers: [] };  // bài báo vừa liệt kê ở câu trả lời trước (để hiểu "tóm tắt" không kèm tên)
+
+function summarizePapers(keys, label) {
+  const papers = [...new Set(keys)].map(paperFor).filter(Boolean);
+  if (!papers.length) return "Chưa có bài báo nào để tóm tắt. Thử hỏi \"hôm nay có gì mới?\" hoặc \"tóm tắt TRAPPIST-1\".";
+  const firstSentences = (s, n = 2) => (String(s || "").match(/[^.!?]+[.!?]+/g) || [String(s || "")]).slice(0, n).join(" ");
+  let ai = 0;
+  const items = papers.slice(0, 8).map((p) => {
+    const s = data.paper_summaries && data.paper_summaries[p.id];
+    if (s) ai++;
+    return `<li><b>${esc(p.title)}</b> <span class="muted">(${esc(p.date || "")})</span><br>` +
+      (s ? esc(s.vi) : `<span class="muted">[chưa có tóm tắt AI, trích tóm tắt gốc]</span> ${esc(firstSentences(p.abstract_en || p.abstract))}`) +
+      ` ${link(p.url, "nguồn")}</li>`;
+  });
+  return `Tóm tắt ${papers.length > 8 ? "8/" + papers.length : papers.length} bài ${label}:<ul>${items.join("")}</ul>` +
+    (ai < Math.min(8, papers.length) ? `<span class="muted small">Tóm tắt tiếng Việt do AI viết sẵn trong lần quét hằng ngày; bài chưa có sẽ được bổ sung ở lần quét kế tiếp.</span>` : "");
+}
 
 function say(html, who = "bot") {
   const d = document.createElement("div"); d.className = `msg ${who}`; d.innerHTML = html;
@@ -148,6 +166,7 @@ function answerObject(e) {
   if (ref.src === "nasa") why = row[row.length - 1].map((p) => `${p[0]}: ${p[p.length - 1]}`).join("<br>");
   if (ref.src === "untracked") why = "Chưa có trong chương trình săn hành tinh nào (theo các danh sách công khai web đã kiểm tra).";
   const news = newsFor(namesForRef(ref));
+  chatContext.papers = news.map((n) => n.url).filter((u) => paperFor(u));
   return `<b>${esc(name)}</b> · ${esc(layer ? layer.label : e[3])}<br>` + (why ? `${ref.src === "nasa" ? why : esc(why)}<br>` : "") +
     (news.length ? `Tin mới: <ul>${news.slice(0, 3).map((n) => `<li>${esc(n.date)}: ${esc(n.summary)} ${link(n.url, "nguồn")}</li>`).join("")}</ul>` : "Chưa có tin mới trong các bản tin. ") +
     `<span class="obj-link" data-obj="${esc(e[1])}">Xem trên bản đồ</span>`;
@@ -177,6 +196,7 @@ function answerToday() {
   const days = (data.news && data.news.items) || [], L = data.updates && data.updates.latest;
   if (!days.length && !L) return "Chưa có lần quét hằng ngày nào.";
   const d = days[days.length - 1];
+  chatContext.papers = d ? (d.items || []).map((it) => it.url).filter((u) => paperFor(u)) : [];
   let html = d ? `<b>Bản tin ${esc(d.date)}:</b> ${esc(d.headline)}<ul>${(d.items || []).slice(0, 5).map((it) => `<li><b>${esc(it.title)}</b> ${esc(it.summary).slice(0, 220)} ${objLinks(it.objects)}</li>`).join("")}</ul>` : "";
   if (L) html += `Lần quét ${esc(L.date)}: ${L.new_planets.length} hành tinh mới, ${L.toi_new.length} TOI mới, ${L.toi_changed.length} TOI đổi phân loại, ${L.papers.length} bài arXiv liên quan. Xem đủ ở tab Tin tức.`;
   return html;
@@ -220,9 +240,20 @@ function answerRequest(objsFound) {
 function reply(q) {
   const f = fold(q), objsFound = findObjectsIn(q);
   if (/(tim them|bo sung|yeu cau quet|quet them|quet vung|quet giup|dieu tra|tim tin)/.test(f)) return answerRequest(objsFound);
+  if (/(tom tat|tom luoc|tong ket|noi gon|summar)/.test(f)) {
+    if (objsFound.length) {
+      const keys = objsFound.flatMap((e) => newsFor(namesForRef(e[2])).map((n) => n.url));
+      return keys.length ? summarizePapers(keys, `về ${objsFound.map((e) => esc(e[1])).join(", ")}`)
+                         : `Chưa có bài báo nào về ${objsFound.map((e) => esc(e[1])).join(", ")} trong các lần quét. Gõ "tìm thêm tin ${esc(objsFound[0][1])}" để gửi yêu cầu quét (tìm cả bài cũ).`;
+    }
+    if (chatContext.papers.length) return summarizePapers(chatContext.papers, "vừa liệt kê");
+    const d = ((data.news && data.news.items) || []).slice(-1)[0];
+    return summarizePapers(d ? (d.items || []).map((it) => it.url) : [], "trong bản tin mới nhất");
+  }
   if (/(lam duoc gi|giup|huong dan|help)/.test(f)) return `Mình trả lời từ dữ liệu của web và bản tin hằng ngày, không gọi AI. Bạn có thể hỏi:<ul>` +
     `<li>"hôm nay có gì mới?"</li><li>"tình hình Kepler-452" (bất kỳ tên hệ, hành tinh, KOI-…, TOI-…, HIP …)</li><li>"vùng đang xem có gì?" (theo hướng nhìn ở tab Quan sát)</li>` +
     `<li>"sao giống Mặt Trời chưa ai theo dõi"</li><li>"có hành tinh nào đạt chuẩn chưa?"</li>` +
+    `<li>"tóm tắt" (các bài vừa liệt kê) hoặc "tóm tắt TRAPPIST-1"</li>` +
     `<li>"tìm thêm tin vùng này" hoặc "bổ sung dữ liệu Kepler-186": soạn yêu cầu quét gửi lên GitHub cho tác vụ quét hằng ngày</li></ul>`;
   if (objsFound.length) return objsFound.map(answerObject).join("<hr>");
   if (/(vung|khu vuc|dang xem|o day|quanh day|goc nhin)/.test(f)) return answerRegion();
