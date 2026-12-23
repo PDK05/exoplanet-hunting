@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "0 0 * * *"   # 00:00 UTC = 07:00 giờ Hà Nội
   workflow_dispatch:        # chạy tay từ tab Actions
+  issues:                   # yêu cầu quét: chạy ngay, không chờ 07:00 (điều kiện ở job bên dưới)
+    types: [opened, labeled]
 
 permissions:
   contents: write
@@ -20,6 +22,13 @@ concurrency:
 
 jobs:
   scan:
+    # Issue chỉ kích hoạt quét ngay khi là "[Yêu cầu quét]" VÀ do chủ repo tạo, hoặc được chủ repo gắn nhãn duyet-quet
+    # (chống người lạ spam issue làm tốn lượt chạy). Issue khác vẫn được xử lý ở lần quét 07:00.
+    if: >-
+      github.event_name != 'issues' ||
+      (startsWith(github.event.issue.title, '[Yêu cầu quét]') &&
+       ((github.event.action == 'opened' && github.event.issue.user.login == github.repository_owner) ||
+        (github.event.action == 'labeled' && github.event.label.name == 'duyet-quet' && github.actor == github.repository_owner)))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

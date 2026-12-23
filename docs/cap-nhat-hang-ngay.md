@@ -30,6 +30,16 @@ Chạy ngay trong trình duyệt, **không gọi AI**: trả lời theo quy tắ
 
 ## Yêu cầu quét
 
+Không chờ 07:00: workflow chạy ngay khi có issue "[Yêu cầu quét]" **do chủ repo tạo**, hoặc khi chủ repo gắn nhãn `duyet-quet` cho issue của người khác (chống spam làm tốn lượt chạy). Issue chưa được duyệt vẫn được xử lý ở lần quét 07:00. Mỗi lần chạy cập nhật cùng một Pull Request "Cập nhật hằng ngày".
+
+Không có GitHub Actions (vd. tài khoản bị khóa Actions) thì chạy ở máy cá nhân:
+
+```bash
+gh issue list --state open --search '"[Yêu cầu quét]" in:title' --json number,title,body > requests.json
+.venv/Scripts/python scripts/09_daily_scan.py --days 2 --requests requests.json
+PR_BODY_PATH=pr_body.md .venv/Scripts/python scripts/10_news_digest.py
+```
+
 Issue do trợ lý soạn có một khối máy đọc:
 
 ````

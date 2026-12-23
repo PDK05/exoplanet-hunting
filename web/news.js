@@ -168,7 +168,8 @@ function answerRequest(objsFound) {
     "```yeu-cau-quet\n" + JSON.stringify(req) + "\n```\n\n" +
     "Chỉ khối trên được máy đọc. Kết quả sẽ nằm trong Pull Request \"Cập nhật hằng ngày\"; issue tự đóng khi Pull Request được merge.\n\nGhi chú thêm (tùy chọn): ";
   const url = `https://github.com/${REPO_SLUG}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  return `Mình đã soạn yêu cầu quét cho ${label}.<br>Lần quét kế tiếp (07:00 hằng ngày) sẽ tìm hành tinh và TOI trong vùng ở NASA, bài báo arXiv theo tên, rồi đưa vào Pull Request để chủ repo duyệt.<br>` +
+  return `Mình đã soạn yêu cầu quét cho ${label}.<br>Yêu cầu của chủ repo được quét ngay vài phút sau khi gửi; yêu cầu của người khác chờ chủ repo gắn nhãn <code>duyet-quet</code> hoặc lần quét 07:00. ` +
+    `Kết quả (hành tinh, TOI trong vùng từ NASA, bài báo arXiv theo tên) vào Pull Request để chủ repo duyệt.<br>` +
     `${link(url, "→ Mở GitHub để gửi yêu cầu")} <span class="muted">(cần đăng nhập GitHub, bấm "Submit new issue")</span>`;
 }
 
