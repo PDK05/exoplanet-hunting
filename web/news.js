@@ -11,6 +11,7 @@ function switchTab(tab) {
   $("view-sky").hidden = tab !== "sky";
   $("view-news").hidden = tab !== "news";
   $("view-confirmed").hidden = tab !== "confirmed";
+  $("view-solar").hidden = tab !== "solar"; showSolar(tab === "solar");
   if (tab === "sky") { resize(); state.dirty = true; }
   history.replaceState(null, "", tab === "sky" ? location.pathname : `#tab=${tab}`);
 }

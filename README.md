@@ -64,11 +64,15 @@ Tên hệ nhận dạng tên sao hoặc mã KIC (vd. `"KIC 11904151"`). Chỉ d�
 
 ## Web: bản đồ loại trừ
 
-Có 2 tab: **Quan sát** (bản đồ) và **Tin tức** (bản tin hằng ngày, trợ lý "Hỏi tình hình" không dùng AI). Bản tin được GitHub Actions tạo lúc 07:00 hằng ngày và chỉ lên web sau khi chủ repo duyệt Pull Request; trợ lý soạn được issue "[Yêu cầu quét]" cho một thiên thể hoặc vùng trời. Chi tiết: `docs/cap-nhat-hang-ngay.md`.
+Các tab chính: **Quan sát** (bản đồ), **Hệ Mặt Trời** (xem dưới) và **Tin tức** (bản tin hằng ngày, trợ lý "Hỏi tình hình" không dùng AI). Bản tin được GitHub Actions tạo lúc 07:00 hằng ngày và chỉ lên web sau khi chủ repo duyệt Pull Request; trợ lý soạn được issue "[Yêu cầu quét]" cho một thiên thể hoặc vùng trời. Chi tiết: `docs/cap-nhat-hang-ngay.md`.
 
 `web/` là trang tĩnh (giao diện theo [Telescope-Calculator](https://github.com/PDK05/Telescope-Calculator)) vẽ bầu trời nhìn từ Hà Nội, tâm là thiên đỉnh, quay mặt về hướng Bắc (Bắc ở dưới, Đông bên phải). Kéo để xoay, cuộn để phóng to tới cỡ giây cung, bấm vào một điểm để xem đủ thông tin và lý do không đạt, tìm theo tên (Kepler-452, KOI-7711.01, TOI-700, TIC…, HIP…, tên sao sáng). Đổi được thời gian, vị trí quan sát, bật tắt từng lớp dữ liệu. Sao không đơn của Gaia hiện dạng mật độ khi nhìn rộng, và từng sao khi thị trường dưới 10°. Đường dẫn nhận thông số, vd. `#q=Kepler-452&fov=3` hoặc `#t=2026-12-24T04:00&az=90&alt=30`.
 
 Lớp sao biến quang: **có thể biến quang** (Gaia DR3 từng sao, 11,75 triệu; DR4 mật độ của 392 triệu sao gắn cờ `VARIABLE`/`POSSIBLE`) và **đã ghi nhận** (AAVSO VSX 8,06 triệu sao cờ V = 0, GCVS 60 nghìn sao có tên, tìm được theo tên như Mira, Algol). Sao biến quang (DR3, hoặc DR4 `VARIABLE` biên độ ≥ 1%) bị loại khỏi danh sách "giống Mặt Trời chưa được theo dõi". Trợ lý có thể bật **AI chạy trong trình duyệt** (WebLLM, Qwen2.5, WebGPU): hỏi tự do, miễn phí, không khóa; trang tra dữ liệu web liên quan trước rồi AI chỉ diễn đạt từ đó.
+
+Tab **Hệ Mặt Trời** có 2 phần:
+- **Đứng nhìn trời:** chọn Sao Thủy, Kim, Hỏa, Mộc, Thổ, Thiên Vương, Hải Vương hoặc Mặt Trăng, bấm lên bản đồ để chọn chỗ đứng, rồi xem bầu trời tại đó theo thời gian (1900–2050): sao, Mặt Trời, các hành tinh, vệ tinh đúng kích thước và pha, vành Sao Thổ. Tính trong trình duyệt bằng `web/ephem.js`; quỹ đạo vệ tinh khớp từ JPL Horizons trong 2024–2034 bằng `scripts/11_moon_elements.py` (ngoài khoảng này vệ tinh kém chính xác dần). Kiểm chứng: `node scripts/test_ephem.mjs` (45 điểm của Horizons, lệch dưới 0,3°). Bản đồ bề mặt: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), ảnh Sao Kim đã xoay lại 180°.
+- **Ảnh chụp mới nhất:** Mặt Trời (GOES-19 SUVI, SDO), Trái Đất (Himawari-9, GOES-19, EPIC), Sao Hỏa (Perseverance, Curiosity), lấy thẳng từ nguồn mỗi lần mở, kèm giờ chụp.
 
 Trang cần chạy qua một HTTP server (mở thẳng file `index.html` thì trình duyệt chặn tải dữ liệu). Không có thiên thể nào đạt tiêu chí, chủ yếu vì chưa đo được: transit của một Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm. Lớp "hoài nghi" SETI chỉ loại máy phát vô tuyến băng hẹp đủ mạnh, đúng dải tần và lúc nghe.
 
