@@ -353,14 +353,16 @@ canvas#sol-map { display: block; width: 100%; aspect-ratio: 2; flex-shrink: 0; c
 .sol-photo-view h2 { font-size: 17px; margin: 4px 0; }
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
 .shot { border: 1px solid #333; background: #1b1b1b; display: flex; flex-direction: column; }
-.shot-img { aspect-ratio: 1; background: #000; display: flex; align-items: center; justify-content: center; padding: 0; text-align: center; font-size: 13px; }
-.shot-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.shot-img { aspect-ratio: 1; min-height: 0; flex: none; position: relative; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; padding: 0; text-align: center; font-size: 13px; }
+.shot-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .shot-text { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .shot-body { color: #7dff8a; font-size: 12px; font-weight: 600; }
 .shot h3 { font-size: 15px; }
 .shot-time { font-size: 16px; font-weight: 600; color: #ffe14d; font-variant-numeric: tabular-nums; }
 .shot-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; font-size: 12px; }
 .shot-links a { color: #8ab4ff; }
+.shot-nav { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.shot-nav button { min-width: 34px; min-height: 30px; }
 
 @media (max-width: 900px) {
   body { padding: 0 8px 8px; }
