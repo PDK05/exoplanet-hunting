@@ -21,8 +21,10 @@ async function load(choice, onProgress) {
   if (!navigator.gpu) throw new Error("Trình duyệt không hỗ trợ WebGPU (cần Chrome hoặc Edge bản mới, máy có card đồ họa).");
   state.loading = true;
   try {
-    const adapter = await navigator.gpu.requestAdapter();
-    if (!adapter) throw new Error("Không tìm thấy card đồ họa dùng được cho WebGPU.");
+    const adapter = (await navigator.gpu.requestAdapter({ powerPreference: "high-performance" })) || (await navigator.gpu.requestAdapter());
+    // navigator.gpu có nhưng không cấp adapter: Chrome tắt WebGPU cho card / driver này (hay gặp với Intel UHD driver cũ) hoặc tắt tăng tốc phần cứng
+    if (!adapter) throw new Error("Chrome có WebGPU nhưng không cho dùng card đồ họa của máy này. Cách sửa: (1) bật Cài đặt → Hệ thống → \"Dùng tính năng tăng tốc đồ họa\" rồi mở lại Chrome; " +
+      "(2) cập nhật driver card đồ họa (Intel/NVIDIA/AMD); (3) xem chrome://gpu, mục WebGPU; nếu ghi \"Disabled\" thì bật chrome://flags/#enable-unsafe-webgpu rồi khởi động lại Chrome.");
     const f16 = adapter.features.has("shader-f16");
     const m = MODELS[choice] || MODELS.light;
     const modelId = f16 ? m.f16 : m.f32;
@@ -40,8 +42,11 @@ async function load(choice, onProgress) {
         state.model = modelId; state.backend = backend;
         return state.engine;
       } catch (e) {
+        if (/DEVICE_REMOVED|DEVICE_HUNG|requestDevice|device (was )?lost/i.test(e.message))  // lỗi card đồ họa, không phải lưu đệm: đổi backend vô ích
+          throw new Error("Card đồ họa bị Windows ngắt (thường do driver cũ treo khi chạy mô hình). Tắt HẲN Chrome (menu ⋮ → Thoát, kiểm tra không còn chrome.exe chạy nền) rồi mở lại; " +
+            "nếu lặp lại, cập nhật driver card đồ họa hoặc chọn mô hình Nhẹ. Chi tiết: " + e.message.split("\n")[0]);
         errors.push(`${backend}: ${e.message}`);
-        if (!/cache|network|quota|storage|indexeddb|opfs|fetch|failed/i.test(e.message)) break;  // lỗi không phải do lưu đệm / mạng: dừng
+        if (!/cache|network|quota|storage|indexeddb|opfs|fetch/i.test(e.message)) break;  // lỗi không phải do lưu đệm / mạng: dừng
       }
     }
     throw new Error(errors.join(" | ") + " (thử: kiểm tra mạng có chặn huggingface.co / raw.githubusercontent.com, còn trống ≥ 2 GB ổ đĩa, tắt chế độ ẩn danh)");

@@ -236,6 +236,24 @@ function answerUntracked() {
     `</ul>Lưu ý: chỉ đối chiếu các danh sách công khai; một số sao có thể đã được chương trình khác quan sát.`;
 }
 
+/** Sao mang số HIP trong danh sách SETI: không sao nào có tín hiệu vô tuyến; liệt kê sao có tín hiệu hành tinh (đã xác nhận / bị bác). */
+function answerSeti() {
+  const s = data.seti, near = (r, ra, dec) => Math.abs(r[2] - dec) < 0.05 && sep(ra, dec, r[1], r[2]) < 2 / 60;
+  const hipName = (r) => r[0].replace("HIP", "HIP ");
+  if (!answerSeti.hosts) {  // chỉ mục NASA theo Dec (0,1°) để khỏi so 1.255 × mọi hành tinh
+    const nc = col("nasa", "ra"), dc = col("nasa", "dec"), bins = new Map();
+    for (const n of data.nasa.rows) if (n[dc] != null) { const k = Math.round(n[dc] * 10); (bins.get(k) || bins.set(k, []).get(k)).push(n); }
+    answerSeti.hosts = s.rows.filter((r) => [-1, 0, 1].some((o) => (bins.get(Math.round(r[2] * 10) + o) || []).some((n) => sep(r[1], r[2], n[nc], n[dc]) < 5 / 3600)));
+  }
+  const hosts = answerSeti.hosts;
+  const rc = data.refuted.cols, disputed = data.refuted.rows.map((p) => ({ p, h: s.rows.find((r) => near(r, p[1], p[2])) })).filter((x) => x.h);
+  return `<b>Tín hiệu vô tuyến (SETI):</b> Breakthrough Listen đã nghe <b>${s.rows.length.toLocaleString("vi-VN")}</b> sao mang số HIP (1,1–3,45 GHz, Price et al. 2020) và ` +
+    `<b>không ghi nhận tín hiệu nhân tạo nào</b>: mỗi sao chỉ cho một giới hạn trên (không có máy phát băng hẹp mạnh hơn ~10¹¹–10¹³ W). Bấm một vòng xanh trên bản đồ để xem ngưỡng của từng sao.<br>` +
+    `<b>Tín hiệu hành tinh:</b> ${hosts.length} sao trong số đó có hành tinh đã xác nhận (NASA):<br>${objLinks(hosts.slice(0, 15).map(hipName))}${hosts.length > 15 ? ` <span class="muted">… và ${hosts.length - 15} sao khác</span>` : ""}` +
+    (disputed.length ? `<br><b>Tín hiệu hành tinh bị bác / còn treo</b> ở sao HIP:<ul>${disputed.map(({ p, h }) =>
+      `<li>${objLinks([p[0]])} (${p[rc.indexOf("status")] === "refuted" ? "bị bác" : "còn treo"}) quanh ${objLinks([hipName(h)])}</li>`).join("")}</ul>` : "");
+}
+
 const REPO_SLUG = "PDK05/exoplanet-hunting";
 
 /** Soạn GitHub Issue "[Yêu cầu quét]" cho tác vụ quét hằng ngày. Trang tĩnh không tự gửi được: người dùng bấm nút,
@@ -283,7 +301,7 @@ function reply(q) {
   }
   if (/(lam duoc gi|giup|huong dan|help)/.test(f)) return `Mình trả lời từ dữ liệu của web và bản tin hằng ngày, không gọi AI. Bạn có thể hỏi:<ul>` +
     `<li>"hôm nay có gì mới?"</li><li>"tình hình Kepler-452" (bất kỳ tên hệ, hành tinh, KOI-…, TOI-…, HIP …)</li><li>"vùng đang xem có gì?" (theo hướng nhìn ở tab Quan sát)</li>` +
-    `<li>"sao giống Mặt Trời chưa ai theo dõi"</li><li>"có hành tinh nào đạt chuẩn chưa?"</li>` +
+    `<li>"các HIP có tín hiệu ghi nhận?" (SETI Breakthrough Listen và tín hiệu hành tinh)</li><li>"sao giống Mặt Trời chưa ai theo dõi"</li><li>"có hành tinh nào đạt chuẩn chưa?"</li>` +
     `<li>"tóm tắt" (các bài vừa liệt kê) hoặc "tóm tắt TRAPPIST-1"</li>` +
     `<li>"tìm thêm tin vùng này" hoặc "bổ sung dữ liệu Kepler-186": soạn yêu cầu quét gửi lên GitHub cho tác vụ quét hằng ngày</li></ul>`;
   if (/(nhac|de cap|nhieu nhat|pho bien|noi tieng|quan tam)/.test(f)) {
@@ -293,6 +311,7 @@ function reply(q) {
       : `Chưa có ${onlyHip ? "sao mang số HIP nào" : "thiên thể nào"} được nhắc trong các bài báo đã quét. `) +
       `<span class="muted small">Chỉ đếm trong các bài web đã quét (arXiv vài ngày gần đây + yêu cầu quét), không phải toàn bộ tài liệu. Muốn đếm đầy đủ cho một sao: gõ "tìm thêm tin HIP …" để quét cả bài cũ.</span>`;
   }
+  if (!objsFound.length && /(seti|tin hieu|van minh|nguoi ngoai|breakthrough|lien lac|\bhip\b)/.test(f)) return answerSeti();
   if (objsFound.length) return objsFound.map(answerObject).join("<hr>");
   if (/(vung|khu vuc|dang xem|o day|quanh day|goc nhin)/.test(f)) return answerRegion();
   if (/(chua (duoc )?theo doi|chua ai|bo trong|vung trong)/.test(f)) return answerUntracked();
@@ -408,7 +427,7 @@ function retrieveContext(q) {
   if (/(vung|dang xem|o day|quanh day|bau troi|huong)/.test(f)) parts.push(strip(answerRegion()));
   if (/(seti|tin hieu|van minh|nguoi ngoai|breakthrough|hip|lien lac)/.test(f)) parts.push(setiText(), refutedText());
   if (/(nhac|de cap|nhieu nhat|nhieu|pho bien|noi tieng|quan tam|hot)/.test(f)) parts.push(mentionsText(/hip/.test(f)));
-  return [...new Set(parts)].join("\n\n").slice(0, 9000);
+  return [...new Set(parts)].join("\n\n").slice(0, 6000);  // ~2.000 token: vừa cửa sổ 4k của mô hình, và card yếu xử lý kịp (lâu quá Windows ngắt card: DEVICE_REMOVED)
 }
 
 function renderMd(text) {
