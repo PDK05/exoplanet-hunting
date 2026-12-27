@@ -11,6 +11,7 @@
     <span class="brand">Bản đồ loại trừ</span>
     <nav class="tabs">
       <button class="tab active" data-tab="sky">Quan sát</button>
+      <button class="tab" data-tab="solar">Hệ Mặt Trời</button>
       <button class="tab" data-tab="news">Tin tức <span id="news-badge" class="badge"></span></button>
       <button class="tab" data-tab="confirmed">Đã xác nhận <span id="confirmed-badge" class="badge gold"></span></button>
     </nav>
@@ -63,6 +64,68 @@
         <b>(3)</b> chủ repo đã duyệt qua Pull Request.
       </div>
       <div id="confirmed-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB HỆ MẶT TRỜI -->
+  <div class="app-container" id="view-solar" hidden>
+    <div class="left-panel">
+      <div class="sub-tabs">
+        <button type="button" class="on" data-sub="stand">Đứng nhìn trời</button>
+        <button type="button" data-sub="photos">Ảnh chụp mới nhất</button>
+      </div>
+      <div class="sol-stand" id="sol-stand">
+        <div class="top-bar">
+          <div class="info-item"><span class="label">Đang đứng ở</span><span class="value" id="sol-place">-</span></div>
+          <div class="info-item"><span class="label">Giờ Mặt Trời tại chỗ</span><span class="value" id="sol-local">-</span></div>
+          <div class="info-item"><span class="label">Thị trường</span><span class="value" id="sol-fov">-</span></div>
+        </div>
+        <div class="sky-wrapper">
+          <canvas id="sol-sky"></canvas>
+          <div class="zoom-buttons"><button type="button" id="sol-in" title="Phóng to">+</button><button type="button" id="sol-out" title="Thu nhỏ">−</button></div>
+        </div>
+        <div class="bottom-stats" id="sol-stats"></div>
+      </div>
+      <div class="sol-photo-view" id="sol-photo-view" hidden>
+        <div class="news-toolbar"><h2>Ảnh thật mới nhất đã công bố</h2><button type="button" id="sol-reload">Tải lại</button></div>
+        <p class="muted small">Chỉ gồm các thiên thể được chụp thường xuyên. Những hành tinh khác nhiều tuần tới nhiều năm mới có ảnh mới.</p>
+        <div class="shots" id="sol-photos"></div>
+      </div>
+    </div>
+    <div class="right-panel sol-panel" id="sol-panel">
+      <section class="group">
+        <div class="group-header">Đứng trên</div>
+        <div class="dir-buttons" id="sol-worlds"></div>
+        <canvas id="sol-map" title="Bấm hoặc kéo để chọn chỗ đứng"></canvas>
+        <div class="muted small">Bấm lên bản đồ để chọn chỗ đứng. Vùng tối là ban đêm, chấm vàng là nơi Mặt Trời ở đỉnh đầu.</div>
+        <div class="dir-buttons" id="sol-sites"></div>
+        <div class="row"><label for="sol-lat">Vĩ độ °</label><input type="number" id="sol-lat" step="0.1" min="-89.9" max="89.9"></div>
+        <div class="row"><label for="sol-lon">Kinh độ Đông °</label><input type="number" id="sol-lon" step="0.1" min="-180" max="360"></div>
+        <div class="small sol-note" id="sol-note"></div>
+      </section>
+      <section class="group">
+        <div class="group-header">Thời gian <span class="hint">(giờ Việt Nam)</span></div>
+        <div class="row"><label for="sol-time">Lúc</label><input type="datetime-local" id="sol-time" step="1"></div>
+        <div class="row"><label for="sol-speed">Tốc độ</label>
+          <select id="sol-speed"><option value="0">Dừng</option><option value="1">Thời gian thực</option><option value="60">× 60</option><option value="600">× 600</option><option value="3600">× 3600</option><option value="86400">× 86400 (1 ngày mỗi giây)</option></select></div>
+        <div class="row"><span></span><button type="button" id="sol-now">Bây giờ</button></div>
+      </section>
+      <section class="group">
+        <div class="group-header">Hướng nhìn</div>
+        <div class="dir-buttons" id="sol-dirs">
+          <button type="button" data-saz="0" data-salt="90">Thiên đỉnh</button><button type="button" data-saz="0" data-salt="25">Bắc</button><button type="button" data-saz="90" data-salt="25">Đông</button><button type="button" data-saz="180" data-salt="25">Nam</button><button type="button" data-saz="270" data-salt="25">Tây</button>
+        </div>
+        <label class="check-row"><input type="checkbox" id="sol-follow"> Bám theo thiên thể đang chọn</label>
+        <label class="check-row"><input type="checkbox" id="sol-atm" checked> Khí quyển (tắt để thấy sao ban ngày)</label>
+        <label class="check-row"><input type="checkbox" id="sol-cons" checked> Chòm sao</label>
+        <label class="check-row"><input type="checkbox" id="sol-names" checked> Tên</label>
+      </section>
+      <section class="group">
+        <div class="group-header">Trên trời lúc này</div>
+        <div id="sol-info" class="info"></div>
+        <div id="sol-list" class="sol-list"></div>
+      </section>
+      <div class="muted small">Bản đồ: Solar System Scope (CC BY 4.0). Vị trí: phần tử quỹ đạo JPL và Horizons. Mặt đất và màu trời chỉ là mô phỏng.</div>
     </div>
   </div>
 
@@ -172,6 +235,8 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="ephem.js"></script>
+  <script src="solar.js"></script>
   <script src="news.js"></script>
   <script type="module" src="ai.js"></script>
 </body>

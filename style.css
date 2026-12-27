@@ -337,9 +337,37 @@ button:hover { background: #343c52; border-color: #6a7aa0; }
 .muted { color: #888; }
 .small { font-size: 12px; line-height: 1.5; }
 
+/* TAB HỆ MẶT TRỜI */
+.sub-tabs { display: flex; gap: 6px; }
+.sub-tabs .on, .dir-buttons .on { border-color: #7dff8a; background: #1f3326; color: #fff; }
+.sol-stand { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+canvas#sol-sky { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+canvas#sol-map { display: block; width: 100%; aspect-ratio: 2; flex-shrink: 0; cursor: crosshair; touch-action: none; border: 1px solid #555; }
+.sol-panel { width: 420px; }
+.sol-note { color: #c9d2e6; }
+.sol-list { display: flex; flex-direction: column; gap: 3px; }
+.sol-row { display: flex; justify-content: space-between; gap: 8px; text-align: left; border-color: #333; background: #1c1c1c; }
+.sol-row.on { border-color: #7dff8a; }
+.sol-row.down { color: #888; }
+.sol-photo-view { flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; padding-right: 8px; }
+.sol-photo-view h2 { font-size: 17px; margin: 4px 0; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
+.shot { border: 1px solid #333; background: #1b1b1b; display: flex; flex-direction: column; }
+.shot-img { aspect-ratio: 1; background: #000; display: flex; align-items: center; justify-content: center; padding: 0; text-align: center; font-size: 13px; }
+.shot-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.shot-text { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.shot-body { color: #7dff8a; font-size: 12px; font-weight: 600; }
+.shot h3 { font-size: 15px; }
+.shot-time { font-size: 16px; font-weight: 600; color: #ffe14d; font-variant-numeric: tabular-nums; }
+.shot-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; font-size: 12px; }
+.shot-links a { color: #8ab4ff; }
+
 @media (max-width: 900px) {
   body { padding: 0 8px 8px; }
-  .chat-panel { width: 100%; }
+  .chat-panel, .sol-panel { width: 100%; }
+  .site-header { height: auto; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0; }
+  .tabs { flex-wrap: wrap; }
+  .tab { padding: 8px 10px; }
   .header-note { display: none; }
   .app-container { flex-direction: column; height: auto; }
   .sky-wrapper { height: 70vh; flex: none; }
