@@ -1,0 +1,42 @@
+# Dò ảnh mới nhất của Mặt Trăng và các hành tinh (bước 12), ghi thẳng data/latest.json lên gh-pages 4 lần mỗi ngày.
+# Chỉ là danh sách địa chỉ ảnh nên không qua Pull Request. pages.yml chừa tệp này ra để không ghi đè bằng bản cũ trên main.
+name: Ảnh mới nhất
+
+on:
+  schedule:
+    - cron: "20 1,7,13,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dò ảnh và cập nhật gh-pages
+        run: |
+          pip install -q requests
+          git fetch -q --depth 1 --filter=blob:none origin gh-pages
+          git show FETCH_HEAD:data/latest.json > web/data/latest.json || true
+          python scripts/12_latest_images.py
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          git read-tree FETCH_HEAD
+          blob=$(git hash-object -w web/data/latest.json)
+          git update-index --add --cacheinfo "100644,$blob,data/latest.json"
+          tree=$(git write-tree --missing-ok)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -p FETCH_HEAD -m "Update latest planet images")
+          git push origin "$commit:refs/heads/gh-pages"

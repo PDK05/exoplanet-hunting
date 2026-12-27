@@ -72,7 +72,7 @@ Lớp sao biến quang: **có thể biến quang** (Gaia DR3 từng sao, 11,75 t
 
 Tab **Hệ Mặt Trời** có 2 phần:
 - **Đứng nhìn trời:** chọn Sao Thủy, Kim, Hỏa, Mộc, Thổ, Thiên Vương, Hải Vương hoặc Mặt Trăng, bấm lên bản đồ để chọn chỗ đứng, rồi xem bầu trời tại đó theo thời gian (1900–2050): sao, Mặt Trời, các hành tinh, vệ tinh đúng kích thước và pha, vành Sao Thổ. Tính trong trình duyệt bằng `web/ephem.js`; quỹ đạo vệ tinh khớp từ JPL Horizons trong 2024–2034 bằng `scripts/11_moon_elements.py` (ngoài khoảng này vệ tinh kém chính xác dần). Kiểm chứng: `node scripts/test_ephem.mjs` (45 điểm của Horizons, lệch dưới 0,3°). Bản đồ bề mặt: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), ảnh Sao Kim đã xoay lại 180°.
-- **Ảnh chụp mới nhất:** Mặt Trời (GOES-19 SUVI, SDO), Trái Đất (Himawari-9, GOES-19, EPIC), Sao Hỏa (Perseverance, Curiosity), lấy thẳng từ nguồn mỗi lần mở, kèm giờ chụp.
+- **Ảnh chụp mới nhất:** Mặt Trời (GOES-19 SUVI, SDO), Trái Đất (Himawari-9, GOES-19, EPIC), Sao Hỏa (Perseverance, Curiosity), lấy thẳng từ nguồn mỗi lần mở, kèm giờ chụp. Mặt Trăng (Kevin M. Gill) và 7 hành tinh chụp từ mặt đất (ALPO-Japan) lấy theo danh sách `web/data/latest.json` do `scripts/12_latest_images.py` dò (GitHub Actions chạy 4 lần mỗi ngày).
 
 Trang cần chạy qua một HTTP server (mở thẳng file `index.html` thì trình duyệt chặn tải dữ liệu). Không có thiên thể nào đạt tiêu chí, chủ yếu vì chưa đo được: transit của một Trái Đất quanh sao như Mặt Trời chỉ sâu ~84 ppm. Lớp "hoài nghi" SETI chỉ loại máy phát vô tuyến băng hẹp đủ mạnh, đúng dải tần và lúc nghe.
 

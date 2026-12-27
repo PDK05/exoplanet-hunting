@@ -310,8 +310,14 @@
     return { url: "https://services.swpc.noaa.gov" + u, t: suviTime(m[1]), t2: suviTime(m[2]) };
   }
   const M20 = { MCZ: "Mastcam-Z", NAVCAM: "Navcam", FRONT_HAZ: "Hazcam trước", REAR_HAZ: "Hazcam sau", PIXL: "PIXL (cận cảnh đá)", SUPERCAM: "SuperCam", SHERLOC: "SHERLOC (cận cảnh đá)", SKYCAM: "Camera trời", HELI: "trực thăng Ingenuity" };
+  // ảnh chụp từ Trái Đất: danh sách dò sẵn bằng scripts/12_latest_images.py
+  let latest = null;
+  const fromList = async (id) => { const j = await (latest || (latest = getJSON("data/latest.json"))), b = j.bodies[id]; if (!b) throw new Error("chưa dò được ảnh"); return { url: b.images[0].url, day: b.date, images: b.images, page: b.page, checked: Date.parse(j.checked) }; };
+  const alpo = (id, body, note) => ({ body, title: "Chụp qua kính thiên văn trên mặt đất", by: "ALPO-Japan", note, get: () => fromList(id) });
+  /** ảnh phong cảnh: camera dẫn đường hoặc Mastcam-Z màu thường, nhìn gần ngang; bỏ khung hiệu chuẩn (1264 px, hướng xuống bảng màu) và kính lọc */
+  const isView = (i) => { const c = i.camera, el = parseFloat(i.extended.mastEl); return (/NAVCAM/.test(c.instrument) || /ZCAM_[LR]0_RGB/.test(c.filter_name)) && el > -25 && el < 12 && !/^\(1264,/.test(i.extended.dimension); };
   async function percy(keep) {
-    for (const page of [0, 1, 2]) {
+    for (const page of [0, 1, 2, 3, 4]) {
       const j = await getJSON(`https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json&num=100&page=${page}&order=sol+desc`);
       const l = j.images.filter((i) => i.sample_type === "Full" && i.date_taken_utc && keep(i)); if (!l.length) continue;
       const x = l.reduce((a, b) => a.date_taken_utc > b.date_taken_utc ? a : b), k = Object.keys(M20).find((q) => x.camera.instrument.includes(q));
@@ -324,26 +330,32 @@
     { body: "Mặt Trời", title: "Vành nhật hoa, 171 Å (cực tím)", by: "Kính SUVI, vệ tinh GOES-19 (NOAA)", note: "Màu gán. Cho thấy các vòng khí nóng gần 1 triệu độ.", page: "https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi", lt: "khoảng 8 phút 20 giây", get: () => suvi(171) },
     { body: "Mặt Trời", title: "Bề mặt thấy được và vết đen", by: "HMI, tàu SDO (NASA)", note: "Máy chủ NASA không cho trang web đọc giờ chụp, nên xem giờ in ở góc dưới bên trái ảnh (năm tháng ngày _ giờ phút giây, UTC). Màu cam là màu gán.", page: "https://sdo.gsfc.nasa.gov/data/", lt: "khoảng 8 phút 20 giây",
       get: async () => { const u = "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?t=" + Math.floor(Date.now() / 600000); if (!await imgOK(u)) throw new Error("máy chủ SDO không trả ảnh"); return { url: u, t: null }; } },
+    // ảnh cần ~20 phút mới xong; mốc mới hơn máy chủ trả ảnh giữ chỗ "No Image" mà trang không phân biệt được, nên bắt đầu từ mốc 30 phút trước
     { body: "Trái Đất", title: "Nửa có Việt Nam", by: "Himawari-9 (JMA / NICT)", scan: true, note: "Vệ tinh quét cả đĩa từ Bắc xuống Nam mất gần 10 phút, nên giờ ghi là lúc bắt đầu đợt quét. Ban đêm ảnh màu thật sẽ tối đen.", page: "https://himawari8.nict.go.jp/",
-      get: () => latestSlot((d) => `https://himawari8.nict.go.jp/img/D531106/1d/550/${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}/${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}00_0_0.png`, imgOK) },
+      get: () => latestSlot((d) => `https://himawari8.nict.go.jp/img/D531106/1d/550/${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}/${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}00_0_0.png`, imgOK, 3) },
     { body: "Trái Đất", title: "Nửa châu Mỹ", by: "GOES-19 (NOAA)", scan: true, note: "Ban ngày gần màu thật; ban đêm là ảnh hồng ngoại ghép với ánh đèn thành phố có sẵn. Giờ ghi là mốc bắt đầu đợt quét.", page: "https://www.star.nesdis.noaa.gov/goes/fulldisk.php?sat=G19",
       get: () => latestSlot((d) => `https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/${d.getUTCFullYear()}${String(Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 86400000)).padStart(3, "0")}${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}_GOES19-ABI-FD-GEOCOLOR-1808x1808.jpg`, (u) => fetch(u, { method: "HEAD", signal: AbortSignal.timeout(12000) }).then((r) => r.ok, () => false), 2) },
     { body: "Trái Đất", title: "Cả Trái Đất từ 1,5 triệu km", by: "EPIC, tàu DSCOVR (NASA / NOAA)", note: "Gần màu mắt thấy. Các kênh màu chụp lần lượt cách nhau vài phút. Thường công bố trễ vài ngày.", page: "https://epic.gsfc.nasa.gov/", lt: "khoảng 5 giây",
       get: async () => { const l = await getJSON("https://epic.gsfc.nasa.gov/api/natural"); if (!l.length) throw new Error("chưa có ảnh"); const x = l.reduce((a, b) => a.date > b.date ? a : b); return { url: `https://epic.gsfc.nasa.gov/archive/natural/${x.date.slice(0, 10).replace(/-/g, "/")}/jpg/${x.image}.jpg`, t: Date.parse(x.date.replace(" ", "T") + "Z") }; } },
+    { body: "Mặt Trăng", title: "Chụp từ Trái Đất", by: "Flickr", lt: "khoảng 1,3 giây", note: "Nguồn chỉ ghi ngày, không ghi giờ chụp.", get: () => fromList("moon") },
+    alpo("jupiter", "Sao Mộc", ""), alpo("saturn", "Sao Thổ", ""), alpo("mars", "Sao Hỏa", "Ảnh cả hành tinh; ảnh trên bề mặt ở các thẻ bên cạnh."),
     { body: "Sao Hỏa", title: "Hố Jezero: ảnh mới nhất", by: "Xe Perseverance (NASA/JPL-Caltech)", site: [18.44, 77.4], note: "Ảnh thô gửi về, chưa chỉnh màu.", page: "https://mars.nasa.gov/mars2020/multimedia/raw-images/",
       get: () => percy(() => true) },
-    { body: "Sao Hỏa", title: "Hố Jezero: cảnh quan", by: "Xe Perseverance (NASA/JPL-Caltech)", site: [18.44, 77.4], note: "Ảnh mới nhất từ camera nhìn xa, bỏ qua các ảnh chụp sát mặt đá.", page: "https://mars.nasa.gov/mars2020/multimedia/raw-images/",
-      get: () => percy((i) => /MCZ|NAVCAM|HAZ/.test(i.camera.instrument)) },
+    { body: "Sao Hỏa", title: "Hố Jezero: cảnh quan", by: "Xe Perseverance (NASA/JPL-Caltech)", site: [18.44, 77.4], note: "Ảnh mới nhất nhìn ra xa, bỏ qua ảnh cận cảnh đá và ảnh hiệu chuẩn camera.", page: "https://mars.nasa.gov/mars2020/multimedia/raw-images/",
+      get: () => percy(isView) },
     { body: "Sao Hỏa", title: "Hố Gale", by: "Xe Curiosity (NASA/JPL-Caltech)", site: [-4.8, 137.4], note: "Ảnh thô gửi về, chưa chỉnh màu; camera dẫn đường chụp đen trắng.", page: "https://mars.nasa.gov/msl/multimedia/raw-images/",
       get: async () => { const j = await getJSON("https://mars.nasa.gov/api/v1/raw_image_items/?order=sol+desc,date_taken+desc&per_page=100&page=0&condition_1=msl:mission"); let l = j.items.filter((i) => !i.is_thumbnail && i.date_taken); const f = l.filter((i) => i.extended && i.extended.sample_type === "full"); if (f.length) l = f; if (!l.length) throw new Error("chưa có ảnh");
         const x = l.reduce((a, b) => a.date_taken > b.date_taken ? a : b); return { url: x.https_url, t: Date.parse(x.date_taken), extra: `Sol ${x.sol} · ${x.title.replace(/^Sol \d+: /, "")}`, page: "https://mars.nasa.gov" + x.link }; } },
+    alpo("venus", "Sao Kim", "Thường chụp qua kính lọc cực tím hoặc hồng ngoại để thấy mây."), alpo("mercury", "Sao Thủy", "Rất khó chụp từ mặt đất vì luôn ở gần Mặt Trời."),
+    alpo("uranus", "Sao Thiên Vương", ""), alpo("neptune", "Sao Hải Vương", ""),
   ];
   const fmt = (ms, scan) => `${vn(ms).slice(8, 10)}/${vn(ms).slice(5, 7)}/${vn(ms).slice(0, 4)} ${vn(ms).slice(11, scan ? 16 : 19)}`;
   const utc = (ms, scan) => new Date(ms).toISOString().slice(0, scan ? 16 : 19).replace("T", " ");
+  const dayAgo = (d) => { const n = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d)) / 86400000); return n <= 0 ? "Hôm nay" : n === 1 ? "Hôm qua" : `${n} ngày trước`; };
   const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 60 ? `${m} phút trước` : m < 2880 ? `${Math.floor(m / 60)} giờ ${m % 60} phút trước` : `${Math.floor(m / 1440)} ngày trước`; };
 
   function loadPhotos() {
-    photosLoaded = Date.now();
+    photosLoaded = Date.now(); latest = null;
     $("sol-photos").innerHTML = SOURCES.map((s, i) => `<article class="shot" id="shot-${i}"><div class="shot-img muted">Đang tìm ảnh mới nhất…</div><div class="shot-text"><span class="shot-body">${s.body}</span><h3>${s.title}</h3></div></article>`).join("");
     SOURCES.forEach(async (s, i) => {
       const el = $(`shot-${i}`), me = photosLoaded; let x;
@@ -353,9 +365,15 @@
       if (s.site) { const o = E.observer("mars", ...s.site, x.t), e = E.bodiesFrom(o); light = ltText(e.find((b) => b.id === "earth").lt); x.extra += ` · ${hm(E.solarTime(o, e[0]))} giờ Mặt Trời tại chỗ`; }
       const page = x.page || s.page;
       el.innerHTML = `<a class="shot-img" href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="${esc(s.body + ": " + s.title)}" loading="lazy" referrerpolicy="no-referrer"></a><div class="shot-text"><span class="shot-body">${s.body}</span><h3>${s.title}</h3>` +
-        (x.t == null ? `<div class="shot-time">Giờ chụp in trên ảnh (UTC)</div>` : `<div class="shot-time">${fmt(x.t, s.scan)}${x.t2 ? ` → ${vn(x.t2).slice(11, 19)}` : ""} <small>giờ Việt Nam</small></div><div class="small">${utc(x.t, s.scan)} UTC · <b>${ago(x.t)}</b></div>`) +
-        `<div class="small">${esc(s.by)}${x.extra ? " · " + esc(x.extra) : ""}</div>${light ? `<div class="small muted">Ánh sáng từ đó tới Trái Đất: ${light}</div>` : ""}<div class="small muted">${s.note}</div><div class="shot-links">${link(page, "Trang nguồn")}${s.site ? `<button type="button" data-stand="${s.site.join(",")},${x.t}">Nhìn trời tại đó, đúng lúc chụp</button>` : ""}</div></div>`;
-      el.querySelector("img").onerror = () => { el.querySelector(".shot-img").textContent = "Máy chủ nguồn không trả ảnh."; };
+        (x.day ? `<div class="shot-time">${x.day.split("-").reverse().join("/")} <small>ngày theo UTC</small></div><div class="small"><b>${dayAgo(x.day)}</b>${s.by === "ALPO-Japan" ? " · giờ chụp (UT) in trên ảnh" : ""}</div>` : x.t == null ? `<div class="shot-time">Giờ chụp in trên ảnh (UTC)</div>` : `<div class="shot-time">${fmt(x.t, s.scan)}${x.t2 ? ` → ${vn(x.t2).slice(11, 19)}` : ""} <small>giờ Việt Nam</small></div><div class="small">${utc(x.t, s.scan)} UTC · <b>${ago(x.t)}</b></div>`) +
+        `<div class="small">${x.images ? `<span class="shot-by">${esc(x.images[0].by)}</span> · ` : ""}${esc(s.by)}${x.extra ? " · " + esc(x.extra) : ""}</div>${light ? `<div class="small muted">Ánh sáng từ đó tới Trái Đất: ${light}</div>` : ""}${s.note ? `<div class="small muted">${s.note}</div>` : ""}${x.images && x.images.length > 1 ? `<div class="shot-nav"><button type="button" data-step="-1" aria-label="Ảnh trước">‹</button><span>1 / ${x.images.length} ảnh trong ngày</span><button type="button" data-step="1" aria-label="Ảnh sau">›</button></div>` : ""}<div class="shot-links">${link(page, "Trang nguồn")}${s.site ? `<button type="button" data-stand="${s.site.join(",")},${x.t}">Nhìn trời tại đó, đúng lúc chụp</button>` : ""}</div></div>`;
+      const im = el.querySelector("img"); let at = 0;
+      if (x.images) {
+        const put = () => { im.src = im.parentNode.href = x.images[at].url; el.querySelector(".shot-by").textContent = x.images[at].by; const n = el.querySelector(".shot-nav span"); if (n) n.textContent = `${at + 1} / ${x.images.length} ảnh trong ngày`; };
+        el.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { at = (at + +b.dataset.step + x.images.length) % x.images.length; put(); }));
+        if (Date.now() - x.checked > 3 * 86400000) el.querySelector(".shot-links").insertAdjacentHTML("beforebegin", `<div class="small muted">Danh sách dò lần cuối ${fmt(x.checked, true)}, có thể đã có ảnh mới hơn ở trang nguồn.</div>`);
+      }
+      im.onerror = () => { if (x.images && x.images.length > 1) { im.alt = "Ảnh này không tải được"; return; } el.querySelector(".shot-img").textContent = "Máy chủ nguồn không trả ảnh."; };
     });
   }
 

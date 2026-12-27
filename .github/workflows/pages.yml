@@ -31,7 +31,7 @@ jobs:
 
       - name: Chép web/ sang gh-pages (giữ data/nss)
         run: |
-          rsync -a --delete --exclude '.git' --exclude 'data/nss/' --exclude 'data/vari/' --exclude 'data/vsx/' --exclude '.nojekyll' main/web/ site/
+          rsync -a --delete --exclude '.git' --exclude 'data/nss/' --exclude 'data/vari/' --exclude 'data/vsx/' --exclude 'data/latest.json' --exclude '.nojekyll' main/web/ site/
           touch site/.nojekyll
           cd site
           git config user.name "github-actions[bot]"
